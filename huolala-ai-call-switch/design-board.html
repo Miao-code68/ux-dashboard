@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>货拉拉 · AI 外呼开关 全链路设计稿</title>
+<style>
+  :root{
+    --orange:#FF6A00;
+    --ink:#16181D;
+    --sub:#878E99;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0}
+  body{
+    width:1800px;height:1400px;overflow:hidden;background:#EFF1F4;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    display:flex;flex-direction:column;padding:52px 78px 48px;
+  }
+
+  /* ---------- 头部 ---------- */
+  .board-head{display:flex;align-items:flex-end;justify-content:space-between;flex:0 0 auto}
+  .bh-left .eyebrow{font-size:13px;letter-spacing:.16em;color:#E8542B;font-weight:600}
+  .bh-left h1{font-size:34px;letter-spacing:-.025em;margin:12px 0 0;line-height:1.2;font-weight:700}
+  .bh-left h1 span{color:#B7BEC9;font-weight:600;font-size:22px;margin-left:12px;letter-spacing:0}
+  .bh-left p{margin:12px 0 0;font-size:14px;color:#6E7580;line-height:1.6}
+  .bh-right{display:flex;align-items:center;gap:10px;padding-bottom:6px}
+  .chip{font-size:12px;color:#5B6270;background:#fff;border:1px solid #E3E7ED;border-radius:999px;padding:7px 14px}
+  .chip.on{background:#16181D;border-color:#16181D;color:#fff}
+
+  /* ---------- 四屏 ---------- */
+  .board-body{flex:1 1 auto;display:flex;gap:48px;padding-top:34px}
+  .col{width:375px;flex:0 0 auto;display:flex;flex-direction:column}
+
+  .col-head{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .idx{
+    width:22px;height:22px;border-radius:7px;background:#16181D;color:#fff;font-size:11.5px;font-weight:700;
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .idx.hot{background:var(--orange)}
+  .col-head b{font-size:14.5px;letter-spacing:-.01em}
+  .col-head em{font-style:normal;font-size:11.5px;color:#9AA0A9;margin-left:auto}
+
+  /* 手机外壳 */
+  .phone{
+    position:relative;width:375px;height:812px;background:#fff;border-radius:38px;overflow:hidden;
+    box-shadow:0 18px 44px rgba(20,22,26,.14),0 0 0 1px rgba(20,22,26,.06);
+    display:flex;flex-direction:column;flex:0 0 auto;
+  }
+  .statusbar{height:50px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 28px;font-size:14.5px;font-weight:600}
+  .sb-time{display:flex;align-items:center;gap:4px}
+  .sb-time svg{width:11px;height:11px;fill:#1A1A1A}
+  .sb-right{display:flex;align-items:center;gap:6px}
+  .bars{display:inline-flex;gap:2px;align-items:flex-end;height:10.5px}
+  .bars i{width:2.7px;background:#1A1A1A;border-radius:1px;display:block}
+  .bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:6.5px}
+  .bars i:nth-child(3){height:8.5px}.bars i:nth-child(4){height:10.5px}
+  .wifi svg{width:14px;height:10px;fill:#1A1A1A}
+  .bat{width:23px;height:11.5px;border:1.2px solid rgba(26,26,26,.4);border-radius:3.5px;position:relative;padding:1.4px}
+  .bat::after{content:"";position:absolute;right:-3.5px;top:3.5px;width:1.6px;height:4.5px;background:rgba(26,26,26,.45);border-radius:0 1px 1px 0}
+  .bat i{display:block;height:100%;width:35%;background:#1A1A1A;border-radius:1px}
+  .nav{height:46px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:relative}
+  .nav-back{width:28px;height:28px;display:grid;place-items:center}
+  .nav-back svg{width:20px;height:20px}
+  .nav-title{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .nav-cancel{font-size:14.5px;color:#3A3A3A}
+  .banner{flex:0 0 auto;background:#FFF9F1;padding:9px 14px;display:flex;align-items:center;font-size:12.5px;color:#5C5346}
+  .banner .link{color:#E8542B;font-weight:600;margin-left:auto}
+
+  .scroll{flex:1 1 auto;background:#F7F7F8;padding:12px 12px 40px;overflow:hidden}
+
+  .seek{background:linear-gradient(180deg,#FFF1EB 0%,#FFF5F1 100%);border-radius:12px;padding:12px 14px 13px}
+  .seek-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+  .seek-left{display:flex;align-items:center;gap:6px;min-width:0}
+  .seek-ava{width:26px;height:26px;border-radius:50%;background:linear-gradient(150deg,#FFC79B,#FF9A5A);border:1.5px solid #fff;box-shadow:0 0 0 1px #FFD3BC;display:grid;place-items:center;flex:0 0 auto}
+  .seek-ava svg{width:14px;height:14px;fill:#fff}
+  .seek-pill{background:#fff;border-radius:20px;padding:4px 9px 4px 10px;font-size:11.5px;color:#E8542B;font-weight:600;display:inline-flex;align-items:center;gap:3px;box-shadow:0 1px 2px rgba(232,84,43,.12);white-space:nowrap}
+  .seek-title{font-size:17.5px;font-weight:600;letter-spacing:-.02em;line-height:1.38}
+
+  .mini{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  .mini-t{font-size:10.5px;color:#B09280;white-space:nowrap}
+  .mini.off .mini-t{color:#E8542B;font-weight:600}
+  .switch{position:relative;display:block;width:33px;height:19px;flex:0 0 auto}
+  .slider{position:absolute;inset:0;background:#D9D2CC;border-radius:999px}
+  .mini.off .slider{background:#D5D8DD}
+  .slider::before{content:"";position:absolute;width:15px;height:15px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .on .slider{background:#FF6A00}
+  .on .slider::before{transform:translateX(14px)}
+
+  .diag{margin-top:12px;background:#fff;border:1px solid #E2DCFB;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(107,92,255,.07)}
+  .diag-t{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:5px}
+  .diag-t .spark{color:#6B5CFF;font-size:13px}
+  .diag-s{font-size:13px;color:#8C8C8C;margin-top:6px}
+
+  .price{margin-top:12px;background:#fff;border-radius:12px;padding:16px 14px;display:flex;align-items:center;gap:8px}
+  .yen{width:18px;height:18px;border-radius:4px;background:#FFF1E4;color:#FF6A00;font-size:10.5px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+  .p-text{font-size:13.5px;color:#5A5A5A}
+  .p-text b{font-weight:600;font-size:17.5px;color:#1A1A1A;letter-spacing:-.01em}
+
+  .tips{margin-top:12px;background:#fff;border-radius:12px;padding:2px 14px}
+  .tip{display:flex;align-items:flex-start;gap:11px;padding:14px 0;border-bottom:1px solid #F5F5F5}
+  .tip:last-child{border-bottom:0}
+  .num{width:18px;height:18px;border-radius:50%;background:#FF6A00;color:#fff;font-size:11.5px;font-weight:600;display:grid;place-items:center;flex:0 0 auto;margin-top:1px}
+  .num.ok{background:#22B573;font-size:11px}
+  .tip-body{flex:1 1 auto;min-width:0}
+  .tip-t{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+  .tip-t em{font-style:normal;font-size:12px;color:#9A9A9A;font-weight:400;margin-left:2px}
+  .tip-s{font-size:12px;color:#9A9A9A;margin-top:6px;line-height:1.4}
+  .go{flex:0 0 auto;height:30px;padding:0 12px;border-radius:4px;border:1px solid #FFD3B6;background:#fff;color:#FF6A00;font-size:13px;font-weight:500;margin-top:2px}
+  .go.dim{border-color:#EFEFEF;color:#C6C6C6;background:#FBFBFB}
+
+  .adjust{margin-top:12px;background:#fff;border-radius:12px;padding:15px 14px 4px}
+  .adjust-t{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:2px}
+  .arow{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #F5F5F5}
+  .arow:last-child{border-bottom:0}
+  .aico{width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto}
+  .aico svg{width:19px;height:19px;fill:none;stroke:#2E2E2E;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+  .abody{flex:1 1 auto;min-width:0}
+  .a-t{font-size:14.5px}
+  .a-s{font-size:11.5px;color:#A6A6A6;margin-top:5px}
+  .aval{display:flex;align-items:center;gap:1px;font-size:12.5px;color:#8C8C8C;flex:0 0 auto;max-width:158px;white-space:nowrap}
+  .aval-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chev{color:#C4C4C4;font-size:14px;margin-left:2px;flex:0 0 auto}
+
+  /* 弹窗 */
+  .mask{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:8}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:8px 18px 22px;z-index:9}
+  .grab{width:34px;height:4px;border-radius:2px;background:#E8E8E8;margin:0 auto 12px}
+  .sheet-head{display:flex;align-items:flex-start;gap:10px}
+  .sheet-title{font-size:18px;font-weight:600;letter-spacing:-.01em;flex:1;line-height:1.35}
+  .sheet-x{width:24px;height:24px;color:#BFBFBF;font-size:15px;line-height:1;text-align:center}
+  .sheet-sub{font-size:12.5px;color:#8C8C8C;line-height:1.65;margin:9px 0 0}
+  .rights{background:#FAFAFA;border-radius:10px;padding:12px 13px;margin-top:14px}
+  .rights-t{font-size:11px;color:#A6A6A6;margin-bottom:9px}
+  .ritem{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px}
+  .ritem:last-child{margin-bottom:0}
+  .rnum{width:15px;height:15px;border-radius:4px;background:#EDEDED;color:#8C8C8C;font-size:9.5px;font-weight:700;display:grid;place-items:center;flex:0 0 auto;margin-top:1px}
+  .ritem b{font-size:12.5px;font-weight:600;display:block;line-height:1.4}
+  .ritem p{margin:2px 0 0;font-size:11px;color:#9A9A9A;line-height:1.5}
+  .opts{margin-top:15px}
+  .opts-t{font-size:11px;color:#A6A6A6;margin-bottom:9px}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #EFEFEF;border-radius:10px;padding:12px 13px;margin-bottom:9px;background:#fff}
+  .opt.selected{border-color:#FF6A00;background:#FFF9F5}
+  .radio{width:17px;height:17px;border-radius:50%;border:1.5px solid #CCC;flex:0 0 auto;position:relative;margin-top:2px}
+  .opt.selected .radio{border-color:#FF6A00}
+  .opt.selected .radio::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:#FF6A00}
+  .opt b{font-size:13.5px;font-weight:600;display:block}
+  .opt p{margin:4px 0 0;font-size:11px;color:#9A9A9A;line-height:1.5}
+  .rec{font-size:9.5px;font-weight:600;color:#FF6A00;background:#FFEEDF;padding:1px 5px;border-radius:3px;margin-left:5px;vertical-align:1px}
+  .sheet-primary{width:100%;height:45px;border-radius:6px;margin-top:6px;background:#3A3A3A;color:#fff;font-size:15px;font-weight:600;display:grid;place-items:center}
+  .sheet-cancel{height:42px;color:#8C8C8C;font-size:13px;display:grid;place-items:center;margin-top:3px}
+
+  .toast{position:absolute;left:16px;right:16px;bottom:34px;background:rgba(26,26,26,.92);color:#fff;font-size:12.5px;border-radius:10px;padding:11px 14px;z-index:20;display:flex;align-items:center;justify-content:space-between}
+  .toast span:last-child{color:#FFA76B;font-weight:600}
+
+  /* 标注 */
+  .hl{position:absolute;border:1.5px dashed #FF6A00;border-radius:8px;pointer-events:none}
+  .tag{
+    position:absolute;background:#FF6A00;color:#fff;font-size:10.5px;font-weight:600;border-radius:4px;padding:2px 6px;
+    white-space:nowrap;z-index:30;
+  }
+  .tag::after{content:"";position:absolute;left:10px;bottom:-4px;width:7px;height:7px;background:#FF6A00;transform:rotate(45deg)}
+
+  /* 说明 */
+  .cap{margin-top:16px;font-size:12px;color:#6E7580;line-height:1.85;flex:1 1 auto}
+  .cap li{list-style:none;position:relative;padding-left:12px;margin-bottom:4px}
+  .cap ul{margin:0;padding:0}
+  .cap li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:#C6CCD6}
+  .cap b{color:#16181D;font-weight:600}
+  .cap .hi{color:#E8542B}
+
+  /* 规格条 */
+  .spec{
+    flex:0 0 auto;margin-top:26px;background:#fff;border:1px solid #E3E7ED;border-radius:14px;
+    display:flex;align-items:stretch;padding:20px 8px;
+  }
+  .spec div{flex:1;padding:0 22px;border-right:1px solid #F0F2F5}
+  .spec div:last-child{border-right:0}
+  .spec dt{font-size:10.5px;color:#9AA0A9;letter-spacing:.04em;margin-bottom:7px}
+  .spec dd{margin:0;font-size:13px;font-weight:600;color:#16181D}
+  .spec dd em{font-style:normal;font-weight:400;color:#6E7580;font-size:12px}
+</style>
+</head>
+<body>
+
+  <div class="board-head">
+    <div class="bh-left">
+      <div class="eyebrow">货拉拉 · 等待应答页 / 交互设计稿</div>
+      <h1>AI 外呼开关<span>同意外呼 · 默认开启 · 关闭二选一</span></h1>
+      <p>入口收在「人工帮我找车」状态卡右上角，整页仅此一处改动；关闭时进入底部弹层，选择本单或今日。</p>
+    </div>
+    <div class="bh-right">
+      <span class="chip">375 × 812</span>
+      <span class="chip">4 屏 / 4 状态</span>
+      <span class="chip on">v3</span>
+    </div>
+  </div>
+
+  <div class="board-body" id="board"></div>
+
+  <div class="spec">
+    <div><dt>入口尺寸</dt><dd>33 × 19pt <em>热区 84 × 41pt</em></dd></div>
+    <div><dt>默认状态</dt><dd>开启 <em>仅命中禁呼规则时置灰</em></dd></div>
+    <div><dt>关闭方式</dt><dd>仅本单 / 今日 <em>默认选中「仅本单」</em></dd></div>
+    <div><dt>恢复规则</dt><dd>下一单 / 次日 00:00 <em>随时可手动重开</em></dd></div>
+    <div><dt>主按钮</dt><dd>#3A3A3A <em>不用品牌橙鼓励关闭</em></dd></div>
+  </div>
+
+<script>
+  var SEARCH_ICON = '<div class="seek-ava"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg></div>';
+
+  function statusbar(){
+    return '<div class="statusbar">'
+      + '<span class="sb-time">20:41<svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L14 21l7-18z"/></svg></span>'
+      + '<span class="sb-right">'
+      + '<span class="bars"><i></i><i></i><i></i><i></i></span>'
+      + '<span class="wifi"><svg viewBox="0 0 16 12"><path d="M8 11.2l2.1-2.6a3.4 3.4 0 00-4.2 0L8 11.2zM3.2 5.6l1.4 1.7a5.9 5.9 0 016.8 0l1.4-1.7a8.2 8.2 0 00-9.6 0zM.8 2.8l1.4 1.7a10.8 10.8 0 0111.6 0l1.4-1.7A13 13 0 00.8 2.8z"/></svg></span>'
+      + '<span class="bat"><i></i></span><span style="font-size:11.5px">39</span></span></div>';
+  }
+
+  function nav(){
+    return '<div class="nav">'
+      + '<span class="nav-back"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></span>'
+      + '<span class="nav-title">等待司机接单</span><span class="nav-cancel">取消订单</span></div>';
+  }
+
+  function seekCard(off, label){
+    return '<div class="seek"><div class="seek-head">'
+      + '<div class="seek-left">' + SEARCH_ICON + '<span class="seek-pill">人工帮我找车 <span style="font-size:10px">›</span></span></div>'
+      + '<div class="mini ' + (off ? 'off' : 'on') + '"><span class="mini-t">' + label + '</span>'
+      + '<span class="switch"><span class="slider"></span></span></div>'
+      + '</div><div class="seek-title">调度员为您找车中，126位司机已查看</div></div>';
+  }
+
+  function diag(){
+    return '<div class="diag"><div class="diag-t"><span class="spark">✦</span>深度诊断：</div>'
+      + '<div class="diag-s">正在为您诊断中，请稍等</div></div>';
+  }
+
+  function price(){
+    return '<div class="price"><span class="yen">¥</span><span class="p-text">我的出价：<b>14870.2元</b></span></div>';
+  }
+
+  function tips(){
+    return '<div class="tips">'
+      + tipRow('1','装卸时间预计较长，司机不愿接','适当加价，司机更快接单','去加价','')
+      + tipRow('2','支付运费','去支付14870.2元，叫车更快','去支付','')
+      + tipRow('3','未允许拼车<em>(14位拼车司机想了解)</em>','允许拼车，司机接单意愿更高','去拼车','')
+      + tipRow('4','未允许司机议价','提前沟通司机接单更快','去允许','')
+      + tipRow('✓','04:48后可将订单刷新置顶','每次刷新货源置顶5分钟','去刷新','ok')
+      + '</div>';
+  }
+  function tipRow(n,t,s,btn,cls){
+    return '<div class="tip"><div class="num ' + cls + '">' + n + '</div>'
+      + '<div class="tip-body"><div class="tip-t">' + t + '</div><div class="tip-s">' + s + '</div></div>'
+      + '<span class="go ' + (cls ? 'dim' : '') + '">' + btn + '</span></div>';
+  }
+
+  function adjust(){
+    return '<div class="adjust"><div class="adjust-t">可调整信息</div>'
+      + '<div class="arow"><div class="aico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div>'
+      + '<div class="abody"><div class="a-t">货物资料</div><div class="a-s">完善货物资料 更快找车</div></div>'
+      + '<span class="aval"><em class="aval-t" style="font-style:normal">挖掘机，200吨</em><span class="chev">›</span></span></div>'
+      + '<div class="arow"><div class="aico"><svg viewBox="0 0 24 24"><path d="M12 4l9 4.5-9 4.5-9-4.5L12 4z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></svg></div>'
+      + '<div class="abody"><div class="a-t">修改规格</div><div class="a-s">多选规格 加速叫车</div></div>'
+      + '<span class="aval" style="max-width:140px"><em class="aval-t" style="font-style:normal">已选：厢式货车、平板货车、高栏…</em><span class="chev">›</span></span></div>'
+      + '</div>';
+  }
+
+  function sheet(){
+    return '<div class="mask"></div><div class="sheet">'
+      + '<div class="grab"></div>'
+      + '<div class="sheet-head"><div class="sheet-title">关闭 AI 外呼？</div><div class="sheet-x">✕</div></div>'
+      + '<p class="sheet-sub">关闭后 AI 不再给您打电话；找车不会停止，司机报价仍会在 App 内通知您。</p>'
+      + '<div class="rights"><div class="rights-t">关闭后，以下电话服务将暂停</div>'
+      + '<div class="ritem"><div class="rnum">1</div><div><b>AI 代您与司机议价</b><p>加价、谈价由 AI 在电话里帮您完成</p></div></div>'
+      + '<div class="ritem"><div class="rnum">2</div><div><b>AI 主动联系高意向司机</b><p>电话触达更直接，通常比纯线上更快锁定车源</p></div></div>'
+      + '<div class="ritem"><div class="rnum">3</div><div><b>司机改价 / 接单的来电同步</b><p>避免因未看到消息而错过车源</p></div></div>'
+      + '</div>'
+      + '<div class="opts"><div class="opts-t">请选择关闭时长</div>'
+      + '<div class="opt selected"><div class="radio"></div><div><b>仅本单关闭<span class="rec">推荐</span></b><p>本单不再来电，下一笔新订单自动恢复开启</p></div></div>'
+      + '<div class="opt"><div class="radio"></div><div><b>今日关闭</b><p>今天 24:00 前不再来电，明日 00:00 自动恢复</p></div></div>'
+      + '</div>'
+      + '<div class="sheet-primary">确认关闭</div>'
+      + '<div class="sheet-cancel">继续开启 AI 外呼</div>'
+      + '</div>';
+  }
+
+  function screen(mode){
+    var off = mode !== 'on';
+    var label = mode === 'order-off' ? '本单不呼' : (mode === 'day-off' ? '今日不呼' : 'AI 外呼');
+    var html = '<div class="phone">' + statusbar() + nav()
+      + '<div class="banner"><span>绑定公众号，领取188元优惠券</span><span class="link">点击领取 ›</span></div>'
+      + '<div class="scroll">' + seekCard(off, label) + diag() + price() + tips() + adjust() + '</div>';
+    if(mode === 'sheet'){ html += sheet(); }
+    if(mode === 'order-off'){
+      html += '<div class="toast"><span>已关闭本单 AI 外呼</span><span>撤销</span></div>';
+    }
+    return html + '</div>';
+  }
+
+  var COLS = [
+    { idx:'01', mode:'on', title:'默认开启', sub:'所有人可见', hot:false,
+      cap:['入口在状态卡<b>第一行右侧</b>，与「人工帮我找车」同行，不新增卡片、不占首屏高度。',
+           '标签 10.5pt 弱于 126 位司机，避免抢视觉重心；开关 33×19pt，仅开状态用颜色区分。',
+           '首屏仍然完整露出深度诊断、我的出价与前两条优化项。'] },
+    { idx:'02', mode:'sheet', title:'点击关闭', sub:'必须先选时长', hot:true,
+      cap:['点开关<b>不直接生效</b>，先弹层二选一，默认选中可逆的「仅本单」。',
+           '首句先写清 <b>「关闭后不再打电话，但找车不会停止」</b>，消除最大误解。',
+           '主按钮深灰 #3A3A3A，不用品牌橙鼓励破坏性操作；下方保留文字安全出口。'] },
+    { idx:'03', mode:'order-off', title:'本单关闭', sub:'下一单自动恢复', hot:false,
+      cap:['只把入口标签换成<b>「本单不呼」</b>并转橙红，状态卡底色与文案全部不变。',
+           '126 位司机、深度诊断、四条优化项照常，用户能看出电话关了、找车没停。',
+           'Toast 提供撤销，下一笔新订单自动恢复开启。'] },
+    { idx:'04', mode:'day-off', title:'今日关闭', sub:'次日 00:00 恢复', hot:false,
+      cap:['标签变<b>「今日不呼」</b>，弹层中已写明确切恢复时间，避免被理解成永久关闭。',
+           '当日后续新单不再弹窗询问，直接沿用灰态，减少重复打扰。',
+           '「我的 - 外呼设置」同步同一状态，可随时手动重开。'] }
+  ];
+
+  var board = document.getElementById('board');
+  board.innerHTML = COLS.map(function(c){
+    return '<div class="col">'
+      + '<div class="col-head"><span class="idx ' + (c.hot ? 'hot' : '') + '">' + c.idx + '</span>'
+      + '<b>' + c.title + '</b><em>' + c.sub + '</em></div>'
+      + screen(c.mode)
+      + '<div class="cap"><ul>' + c.cap.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>'
+      + '</div>';
+  }).join('');
+</script>
+</body>
+</html>

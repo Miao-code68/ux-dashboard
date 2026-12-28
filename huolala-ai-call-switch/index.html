@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>货拉拉 · 等待应答页「AI 外呼」开关</title>
+<style>
+  :root{
+    --orange:#FF6A00;
+    --ink:#1A1A1A;
+    --sub:#9A9A9A;
+    --bg:#F4F5F7;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--ink);padding:44px 28px 80px;
+  }
+  .wrap{max-width:1260px;margin:0 auto}
+
+  header .eyebrow{font-size:12px;letter-spacing:.14em;color:#E8542B;font-weight:600;margin-bottom:12px}
+  header h1{font-size:30px;line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}
+  header .lead{font-size:14px;line-height:1.75;color:#5B6270;margin:0;max-width:880px}
+  header .lead b{color:var(--ink)}
+  .hintbar{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+  .hintbar span{font-size:12px;background:#fff;border:1px solid #EBEDF1;color:#5B6270;padding:6px 12px;border-radius:999px}
+  .hintbar span i{color:var(--orange);font-style:normal;font-weight:700;margin-right:6px}
+
+  /* ---------- 原型 ---------- */
+  .proto{margin-top:34px;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:start}
+  .phone-col{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .phone-cap{font-size:12px;color:#8C939D;text-align:center}
+  .phone-cap b{color:var(--ink)}
+
+  .phone{
+    position:relative;width:375px;height:812px;background:#fff;border-radius:40px;
+    box-shadow:0 24px 64px rgba(20,22,26,.18),0 0 0 1px rgba(20,22,26,.07);
+    overflow:hidden;display:flex;flex-direction:column;
+  }
+  .statusbar{
+    height:50px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px 0 28px;font-size:14.5px;font-weight:600;
+  }
+  .sb-time{display:flex;align-items:center;gap:4px}
+  .sb-time svg{width:11px;height:11px;fill:#1A1A1A}
+  .sb-right{display:flex;align-items:center;gap:6px}
+  .bars{display:inline-flex;gap:2px;align-items:flex-end;height:10.5px}
+  .bars i{width:2.7px;background:#1A1A1A;border-radius:1px;display:block}
+  .bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:6.5px}
+  .bars i:nth-child(3){height:8.5px}.bars i:nth-child(4){height:10.5px}
+  .wifi{width:14px;height:10px}
+  .wifi svg{width:14px;height:10px;fill:#1A1A1A}
+  .bat{width:23px;height:11.5px;border:1.2px solid rgba(26,26,26,.4);border-radius:3.5px;position:relative;padding:1.4px}
+  .bat::after{content:"";position:absolute;right:-3.5px;top:3.5px;width:1.6px;height:4.5px;background:rgba(26,26,26,.45);border-radius:0 1px 1px 0}
+  .bat i{display:block;height:100%;width:35%;background:#1A1A1A;border-radius:1px}
+
+  .nav{
+    flex:0 0 auto;height:46px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;position:relative;
+  }
+  .nav-back{width:28px;height:28px;display:grid;place-items:center}
+  .nav-back svg{width:20px;height:20px}
+  .nav-title{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .nav-cancel{font-size:14.5px;color:#3A3A3A}
+
+  .banner{
+    flex:0 0 auto;background:#FFF9F1;padding:9px 14px;display:flex;align-items:center;gap:8px;
+    font-size:12.5px;color:#5C5346;
+  }
+  .banner .link{color:#E8542B;font-weight:600;margin-left:auto}
+
+  .scroll{
+    flex:1 1 auto;overflow-y:auto;background:#F7F7F8;padding:12px 12px 40px;
+  }
+  .scroll::-webkit-scrollbar{width:3px}
+  .scroll::-webkit-scrollbar-thumb{background:#DCDCDC;border-radius:2px}
+  .scroll::-webkit-scrollbar-track{background:transparent}
+
+  /* 找车状态卡（原页面） */
+  .seek{
+    background:linear-gradient(180deg,#FFF1EB 0%,#FFF5F1 100%);border-radius:12px;padding:12px 14px 13px;
+  }
+  .seek-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+  .seek-left{display:flex;align-items:center;gap:6px;min-width:0}
+  .seek-ava{
+    width:26px;height:26px;border-radius:50%;background:linear-gradient(150deg,#FFC79B,#FF9A5A);
+    border:1.5px solid #fff;box-shadow:0 0 0 1px #FFD3BC;display:grid;place-items:center;flex:0 0 auto;
+  }
+  .seek-ava svg{width:14px;height:14px;fill:#fff}
+  .seek-pill{
+    background:#fff;border-radius:20px;padding:4px 9px 4px 10px;font-size:11.5px;color:#E8542B;font-weight:600;
+    display:inline-flex;align-items:center;gap:3px;box-shadow:0 1px 2px rgba(232,84,43,.12);white-space:nowrap;
+  }
+  .seek-title{font-size:17.5px;font-weight:600;letter-spacing:-.02em;line-height:1.38;color:#1A1A1A}
+
+  /* 新增：右上角迷你开关 */
+  .mini{
+    display:flex;align-items:center;gap:5px;flex:0 0 auto;cursor:pointer;
+    padding:11px 0 11px 12px;margin:-11px -6px -11px 0;
+  }
+  .mini-t{font-size:10.5px;color:#B09280;letter-spacing:.01em;white-space:nowrap;transition:color .2s}
+  .mini.off .mini-t{color:#E8542B;font-weight:600}
+  .switch{position:relative;display:block;flex:0 0 auto}
+  .switch.sm{width:33px;height:19px}
+  .switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer}
+  .slider{position:absolute;inset:0;background:#D9D2CC;border-radius:999px;transition:background .22s}
+  .mini.off .slider{background:#D5D8DD}
+  .slider::before{
+    content:"";position:absolute;width:15px;height:15px;left:2px;top:2px;background:#fff;border-radius:50%;
+    box-shadow:0 1px 2px rgba(0,0,0,.22);transition:transform .22s;
+  }
+  .switch.sm input:checked + .slider{background:#FF6A00}
+  .switch.sm input:checked + .slider::before{transform:translateX(14px)}
+
+  /* 深度诊断（原页面） */
+  .diag{
+    margin-top:12px;background:#fff;border:1px solid #E2DCFB;border-radius:12px;padding:12px 14px;
+    box-shadow:0 1px 3px rgba(107,92,255,.07);
+  }
+  .diag-t{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:5px}
+  .diag-t .spark{color:#6B5CFF;font-size:13px}
+  .diag-s{font-size:13px;color:#8C8C8C;margin-top:6px}
+
+  /* 我的出价（原页面） */
+  .price{
+    margin-top:12px;background:#fff;border-radius:12px;padding:16px 14px;display:flex;align-items:center;gap:8px;
+  }
+  .yen{
+    width:18px;height:18px;border-radius:4px;background:#FFF1E4;color:#FF6A00;font-size:10.5px;font-weight:700;
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .price .p-text{font-size:13.5px;color:#5A5A5A}
+  .price .p-text b{font-weight:600;font-size:17.5px;color:#1A1A1A;letter-spacing:-.01em}
+
+  /* 优化项（原页面） */
+  .tips{margin-top:12px;background:#fff;border-radius:12px;padding:2px 14px}
+  .tip{display:flex;align-items:flex-start;gap:11px;padding:14px 0;border-bottom:1px solid #F5F5F5}
+  .tip:last-child{border-bottom:0}
+  .num{
+    width:18px;height:18px;border-radius:50%;background:#FF6A00;color:#fff;font-size:11.5px;font-weight:600;
+    display:grid;place-items:center;flex:0 0 auto;margin-top:1px;
+  }
+  .num.ok{background:#22B573;font-size:11px}
+  .tip-body{flex:1 1 auto;min-width:0}
+  .tip-t{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+  .tip-t em{font-style:normal;font-size:12px;color:#9A9A9A;font-weight:400;margin-left:2px}
+  .tip-s{font-size:12px;color:#9A9A9A;margin-top:6px;line-height:1.4}
+  .go{
+    flex:0 0 auto;height:30px;padding:0 12px;border-radius:4px;border:1px solid #FFD3B6;background:#fff;
+    color:#FF6A00;font-size:13px;font-weight:500;font-family:inherit;margin-top:2px;
+  }
+  .go.dim{border-color:#EFEFEF;color:#C6C6C6;background:#FBFBFB}
+
+  /* 可调整信息（原页面） */
+  .adjust{margin-top:12px;background:#fff;border-radius:12px;padding:15px 14px 4px}
+  .adjust-t{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:2px}
+  .arow{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #F5F5F5}
+  .arow:last-child{border-bottom:0}
+  .aico{width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto}
+  .aico svg{width:19px;height:19px;fill:none;stroke:#2E2E2E;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+  .abody{flex:1 1 auto;min-width:0}
+  .a-t{font-size:14.5px;font-weight:400}
+  .a-s{font-size:11.5px;color:#A6A6A6;margin-top:5px}
+  .aval{
+    display:flex;align-items:center;gap:1px;font-size:12.5px;color:#8C8C8C;flex:0 1 auto;min-width:0;
+    max-width:158px;white-space:nowrap;
+  }
+  .aval-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .chev{color:#C4C4C4;font-size:14px;margin-left:2px;flex:0 0 auto}
+
+  /* 遮罩 / 弹窗 */
+  .mask{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .24s;z-index:8}
+  .mask.show{opacity:1;pointer-events:auto}
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:8px 18px 22px;
+    z-index:9;transform:translateY(104%);transition:transform .3s cubic-bezier(.32,.72,0,1);
+    max-height:94%;overflow-y:auto;
+  }
+  .sheet.show{transform:translateY(0)}
+  .grab{width:34px;height:4px;border-radius:2px;background:#E8E8E8;margin:0 auto 12px}
+  .sheet-head{display:flex;align-items:flex-start;gap:10px}
+  .sheet-title{font-size:18px;font-weight:600;letter-spacing:-.01em;flex:1;line-height:1.35}
+  .sheet-x{width:24px;height:24px;border:0;background:none;color:#BFBFBF;font-size:15px;line-height:1;padding:0;flex:0 0 auto}
+  .sheet-sub{font-size:12.5px;color:#8C8C8C;line-height:1.65;margin:9px 0 0}
+
+  .rights{background:#FAFAFA;border-radius:10px;padding:12px 13px;margin-top:14px}
+  .rights-t{font-size:11px;color:#A6A6A6;margin-bottom:9px}
+  .ritem{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px}
+  .ritem:last-child{margin-bottom:0}
+  .rnum{
+    width:15px;height:15px;border-radius:4px;background:#EDEDED;color:#8C8C8C;font-size:9.5px;font-weight:700;
+    display:grid;place-items:center;flex:0 0 auto;margin-top:1px;
+  }
+  .ritem b{font-size:12.5px;font-weight:600;display:block;line-height:1.4}
+  .ritem p{margin:2px 0 0;font-size:11px;color:#9A9A9A;line-height:1.5}
+
+  .opts{margin-top:15px}
+  .opts-t{font-size:11px;color:#A6A6A6;margin-bottom:9px}
+  .opt{
+    display:flex;gap:10px;align-items:flex-start;border:1.5px solid #EFEFEF;border-radius:10px;padding:12px 13px;
+    margin-bottom:9px;cursor:pointer;transition:.16s;background:#fff;
+  }
+  .opt.selected{border-color:#FF6A00;background:#FFF9F5}
+  .opt:focus-visible{outline:2px solid #FF6A00;outline-offset:2px}
+  .radio{width:17px;height:17px;border-radius:50%;border:1.5px solid #CCC;flex:0 0 auto;position:relative;margin-top:2px;transition:.16s}
+  .opt.selected .radio{border-color:#FF6A00}
+  .opt.selected .radio::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:#FF6A00}
+  .opt b{font-size:13.5px;font-weight:600;display:block}
+  .opt p{margin:4px 0 0;font-size:11px;color:#9A9A9A;line-height:1.5}
+  .rec{font-size:9.5px;font-weight:600;color:#FF6A00;background:#FFEEDF;padding:1px 5px;border-radius:3px;margin-left:5px;vertical-align:1px}
+
+  .sheet-primary{
+    width:100%;height:45px;border-radius:6px;border:0;margin-top:6px;background:#3A3A3A;color:#fff;
+    font-size:15px;font-weight:600;font-family:inherit;
+  }
+  .sheet-cancel{width:100%;height:42px;border:0;background:none;color:#8C8C8C;font-size:13px;font-family:inherit;margin-top:3px}
+
+  .toast{
+    position:absolute;left:16px;right:16px;bottom:34px;background:rgba(26,26,26,.92);color:#fff;font-size:12.5px;
+    border-radius:10px;padding:11px 14px;z-index:20;display:flex;align-items:center;justify-content:space-between;
+    gap:10px;opacity:0;transform:translateY(10px);transition:.26s;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:none;pointer-events:auto}
+  .toast button{border:0;background:none;color:#FFA76B;font-size:12.5px;font-weight:600;font-family:inherit;padding:0}
+
+  /* ---------- 右栏 ---------- */
+  .side{min-width:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{
+    font-family:inherit;font-size:12.5px;font-weight:500;color:#5B6270;background:#fff;border:1px solid #E6E9EE;
+    border-radius:999px;padding:8px 15px;cursor:pointer;transition:.16s;
+  }
+  .tab:hover{border-color:#CFD5DE}
+  .tab.active{background:#1A1A1A;border-color:#1A1A1A;color:#fff}
+
+  .panel{background:#fff;border:1px solid #EBEDF1;border-radius:16px;padding:22px 24px}
+  .panel h3{margin:0 0 6px;font-size:14px;letter-spacing:-.01em}
+  .panel .p-desc{font-size:12.5px;color:#6B7280;line-height:1.75;margin:0 0 14px}
+  .kv{display:grid;grid-template-columns:74px 1fr;gap:10px 12px;font-size:12.5px;line-height:1.65}
+  .kv dt{color:#9AA0A9}
+  .kv dd{margin:0;color:#2B2F36}
+  .kv dd b{color:#E8542B}
+
+  .slot{margin-top:16px;background:#FAFBFC;border-radius:10px;padding:12px 14px}
+  .slot-t{font-size:11px;color:#9AA0A9;margin-bottom:8px}
+  .slot-row{font-size:12px;color:#3A3F47;line-height:1.8;display:flex;gap:8px}
+  .slot-row span:first-child{color:#9AA0A9;flex:0 0 auto}
+
+  /* 放大示意 */
+  .zoom{
+    margin-top:14px;background:#fff;border:1px solid #EBEDF1;border-radius:16px;padding:18px 20px;
+  }
+  .zoom-t{font-size:11px;color:#9AA0A9;margin-bottom:12px}
+  .zoom-card{
+    background:linear-gradient(180deg,#FFF1EB 0%,#FFF5F1 100%);border-radius:12px;padding:14px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .zoom-l{display:flex;align-items:center;gap:7px}
+  .zoom-pill{background:#fff;border-radius:20px;padding:5px 11px;font-size:13px;color:#E8542B;font-weight:600;box-shadow:0 1px 2px rgba(232,84,43,.12)}
+  .zoom-mini{display:flex;align-items:center;gap:7px}
+  .zoom-mini span{font-size:12px;color:#B09280}
+  .zoom-sw{width:44px;height:25px;border-radius:999px;background:#FF6A00;position:relative}
+  .zoom-sw::after{content:"";position:absolute;width:21px;height:21px;left:2px;top:2px;background:#fff;border-radius:50%;transform:translateX(19px);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .zoom-cap{font-size:11px;color:#9AA0A9;margin-top:10px;line-height:1.6}
+
+  section.block{margin-top:50px}
+  section.block > h2{font-size:19px;letter-spacing:-.01em;margin:0 0 6px}
+  section.block > .bdesc{font-size:12.5px;color:#7C838D;margin:0 0 20px;line-height:1.7}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .dcard{background:#fff;border:1px solid #EBEDF1;border-radius:16px;padding:18px 20px}
+  .dcard .no{font-size:11px;font-weight:700;color:#FF6A00;letter-spacing:.08em}
+  .dcard h4{font-size:13.5px;margin:8px 0 7px;letter-spacing:-.01em}
+  .dcard p{margin:0;font-size:12px;line-height:1.75;color:#6B7280}
+  .dcard p b{color:#2B2F36}
+
+  .tbl-wrap{overflow-x:auto;border:1px solid #EBEDF1;border-radius:14px}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:12px}
+  thead th{
+    background:#FAFBFC;text-align:left;font-weight:600;color:#6B7280;font-size:11px;padding:11px 14px;
+    border-bottom:1px solid #EBEDF1;white-space:nowrap;
+  }
+  tbody td{padding:11px 14px;border-bottom:1px solid #F5F6F8;line-height:1.6;color:#3A3F47;vertical-align:top}
+  tbody tr:last-child td{border-bottom:0}
+  tbody td:first-child{color:#1A1A1A;font-weight:500;white-space:nowrap}
+  .tbl-wrap table{border-radius:0}
+
+  .open-q{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .q{background:#fff;border:1px solid #EBEDF1;border-left:3px solid #FF6A00;border-radius:10px;padding:15px 18px}
+  .q b{font-size:12.5px;display:block;margin-bottom:5px}
+  .q p{margin:0;font-size:12px;color:#6B7280;line-height:1.7}
+
+  footer{margin-top:54px;font-size:11.5px;color:#A3A9B2;line-height:1.8;border-top:1px solid #E6E9EE;padding-top:18px}
+
+  @media (max-width:1080px){
+    .proto{grid-template-columns:1fr;justify-items:center}
+    .side{width:100%;max-width:660px}
+    .cards{grid-template-columns:1fr 1fr}
+    .open-q{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    body{padding:26px 14px 60px}
+    header h1{font-size:22px}
+    .phone{zoom:.88}
+    .cards{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">货拉拉 · 等待应答页 / 交互方案</div>
+    <h1>AI 外呼开关：收进找车状态卡的右上角</h1>
+    <p class="lead">
+      入口从独立卡片压缩为<b>状态卡右上角的一枚迷你开关（33×19pt）</b>，不占首屏空间、不打断「调度员找车中」的视觉重心；点击关闭时仍走二选一：
+      <b>仅本单</b> / <b>今日</b>。
+    </p>
+    <div class="hintbar">
+      <span><i>01</i>入口 33×19pt，右上角</span>
+      <span><i>02</i>默认开启，不弹询问</span>
+      <span><i>03</i>关闭二选一，默认「本单」</span>
+      <span><i>04</i>状态卡其余部分不变</span>
+    </div>
+  </header>
+
+  <div class="proto">
+    <div class="phone-col">
+      <div class="phone" id="phone">
+
+        <div class="statusbar">
+          <span class="sb-time">20:41
+            <svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 3L14 21l7-18z"/></svg>
+          </span>
+          <span class="sb-right">
+            <span class="bars"><i></i><i></i><i></i><i></i></span>
+            <span class="wifi"><svg viewBox="0 0 16 12"><path d="M8 11.2l2.1-2.6a3.4 3.4 0 00-4.2 0L8 11.2zM3.2 5.6l1.4 1.7a5.9 5.9 0 016.8 0l1.4-1.7a8.2 8.2 0 00-9.6 0zM.8 2.8l1.4 1.7a10.8 10.8 0 0111.6 0l1.4-1.7A13 13 0 00.8 2.8z"/></svg></span>
+            <span class="bat"><i></i></span>
+            <span style="font-size:11.5px;letter-spacing:.02em">39</span>
+          </span>
+        </div>
+
+        <div class="nav">
+          <span class="nav-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M11 18l-6-6 6-6"/>
+            </svg>
+          </span>
+          <span class="nav-title">等待司机接单</span>
+          <span class="nav-cancel">取消订单</span>
+        </div>
+
+        <div class="banner">
+          <span>绑定公众号，领取188元优惠券</span>
+          <span class="link">点击领取 ›</span>
+        </div>
+
+        <div class="scroll">
+
+          <!-- 找车状态卡 + 右上角开关 -->
+          <div class="seek">
+            <div class="seek-head">
+              <div class="seek-left">
+                <div class="seek-ava">
+                  <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>
+                </div>
+                <span class="seek-pill">人工帮我找车 <span style="font-size:10px">›</span></span>
+              </div>
+
+              <div class="mini" id="mini">
+                <span class="mini-t" id="miniLabel">AI 外呼</span>
+                <label class="switch sm">
+                  <input type="checkbox" id="sw" checked aria-label="AI 外呼开关">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="seek-title">调度员为您找车中，<span id="viewCount">126</span>位司机已查看</div>
+          </div>
+
+          <!-- 深度诊断 -->
+          <div class="diag">
+            <div class="diag-t"><span class="spark">✦</span>深度诊断：</div>
+            <div class="diag-s">正在为您诊断中，请稍等</div>
+          </div>
+
+          <!-- 我的出价 -->
+          <div class="price">
+            <span class="yen">¥</span>
+            <span class="p-text">我的出价：<b>14870.2元</b></span>
+          </div>
+
+          <!-- 优化项 -->
+          <div class="tips">
+            <div class="tip">
+              <div class="num">1</div>
+              <div class="tip-body">
+                <div class="tip-t">装卸时间预计较长，司机不愿接</div>
+                <div class="tip-s">适当加价，司机更快接单</div>
+              </div>
+              <button class="go">去加价</button>
+            </div>
+            <div class="tip">
+              <div class="num">2</div>
+              <div class="tip-body">
+                <div class="tip-t">支付运费</div>
+                <div class="tip-s">去支付14870.2元，叫车更快</div>
+              </div>
+              <button class="go">去支付</button>
+            </div>
+            <div class="tip">
+              <div class="num">3</div>
+              <div class="tip-body">
+                <div class="tip-t">未允许拼车<em>(14位拼车司机想了解)</em></div>
+                <div class="tip-s">允许拼车，司机接单意愿更高</div>
+              </div>
+              <button class="go">去拼车</button>
+            </div>
+            <div class="tip">
+              <div class="num">4</div>
+              <div class="tip-body">
+                <div class="tip-t">未允许司机议价</div>
+                <div class="tip-s">提前沟通司机接单更快</div>
+              </div>
+              <button class="go">去允许</button>
+            </div>
+            <div class="tip">
+              <div class="num ok">✓</div>
+              <div class="tip-body">
+                <div class="tip-t">04:48后可将订单刷新置顶</div>
+                <div class="tip-s">每次刷新货源置顶5分钟</div>
+              </div>
+              <button class="go dim">去刷新</button>
+            </div>
+          </div>
+
+          <!-- 可调整信息 -->
+          <div class="adjust">
+            <div class="adjust-t">可调整信息</div>
+            <div class="arow">
+              <div class="aico">
+                <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
+              </div>
+              <div class="abody">
+                <div class="a-t">货物资料</div>
+                <div class="a-s">完善货物资料 更快找车</div>
+              </div>
+              <span class="aval"><em class="aval-t" style="font-style:normal">挖掘机，200吨</em><span class="chev">›</span></span>
+            </div>
+            <div class="arow">
+              <div class="aico">
+                <svg viewBox="0 0 24 24"><path d="M12 4l9 4.5-9 4.5-9-4.5L12 4z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></svg>
+              </div>
+              <div class="abody">
+                <div class="a-t">修改规格</div>
+                <div class="a-s">多选规格 加速叫车</div>
+              </div>
+              <span class="aval" style="max-width:140px"><em class="aval-t" style="font-style:normal">已选：厢式货车、平板货车、高栏…</em><span class="chev">›</span></span>
+            </div>
+            <div class="arow">
+              <div class="aico">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 8v4.2l3 1.8"/></svg>
+              </div>
+              <div class="abody">
+                <div class="a-t">装卸要求</div>
+                <div class="a-s">补充装卸备注 减少沟通</div>
+              </div>
+              <span class="aval"><em class="aval-t" style="font-style:normal">暂无</em><span class="chev">›</span></span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mask" id="mask"></div>
+
+        <div class="sheet" id="sheet">
+          <div class="grab"></div>
+          <div class="sheet-head">
+            <div class="sheet-title">关闭 AI 外呼？</div>
+            <button class="sheet-x" id="sheetX">✕</button>
+          </div>
+          <p class="sheet-sub">关闭后 AI 不再给您打电话；找车不会停止，司机报价仍会在 App 内通知您。</p>
+
+          <div class="rights">
+            <div class="rights-t">关闭后，以下电话服务将暂停</div>
+            <div class="ritem">
+              <div class="rnum">1</div>
+              <div><b>AI 代您与司机议价</b><p>加价、谈价由 AI 在电话里帮您完成</p></div>
+            </div>
+            <div class="ritem">
+              <div class="rnum">2</div>
+              <div><b>AI 主动联系高意向司机</b><p>电话触达更直接，通常比纯线上更快锁定车源</p></div>
+            </div>
+            <div class="ritem">
+              <div class="rnum">3</div>
+              <div><b>司机改价 / 接单的来电同步</b><p>避免因未看到消息而错过车源</p></div>
+            </div>
+          </div>
+
+          <div class="opts">
+            <div class="opts-t">请选择关闭时长</div>
+            <div class="opt selected" data-opt="order" role="radio" tabindex="0" aria-checked="true">
+              <div class="radio"></div>
+              <div>
+                <b>仅本单关闭<span class="rec">推荐</span></b>
+                <p>本单不再来电，下一笔新订单自动恢复开启</p>
+              </div>
+            </div>
+            <div class="opt" data-opt="day" role="radio" tabindex="-1" aria-checked="false">
+              <div class="radio"></div>
+              <div>
+                <b>今日关闭</b>
+                <p>今天 24:00 前不再来电，明日 00:00 自动恢复</p>
+              </div>
+            </div>
+          </div>
+
+          <button class="sheet-primary" id="confirmBtn">确认关闭</button>
+          <button class="sheet-cancel" id="cancelBtn">继续开启 AI 外呼</button>
+        </div>
+
+        <div class="toast" id="toast">
+          <span id="toastMsg">已关闭本单 AI 外呼</span>
+          <button id="undoBtn">撤销</button>
+        </div>
+
+      </div>
+      <div class="phone-cap">可点击右上角开关体验 · 当前：<b id="capState">默认开启</b></div>
+    </div>
+
+    <aside class="side">
+      <div class="tabs">
+        <button class="tab active" data-state="on">① 默认开启</button>
+        <button class="tab" data-state="sheet">② 关闭弹窗</button>
+        <button class="tab" data-state="order-off">③ 本单关闭</button>
+        <button class="tab" data-state="day-off">④ 今日关闭</button>
+      </div>
+
+      <div class="panel">
+        <h3 id="pTitle">默认态：所有人可见，默认开启</h3>
+        <p class="p-desc" id="pDesc"></p>
+        <dl class="kv" id="pKv"></dl>
+
+        <div class="slot">
+          <div class="slot-t">这一屏只改了哪里</div>
+          <div class="slot-row"><span>不动</span><span>优惠条、状态卡主体、深度诊断、我的出价、四条优化项、可调整信息</span></div>
+          <div class="slot-row"><span>新增</span><span>状态卡右上角的迷你开关（33×19pt）+ 关闭弹层</span></div>
+        </div>
+      </div>
+
+      <div class="zoom">
+        <div class="zoom-t">右上角入口放大示意</div>
+        <div class="zoom-card">
+          <div class="zoom-l">
+            <div class="seek-ava" style="width:32px;height:32px">
+              <svg viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>
+            </div>
+            <span class="zoom-pill">人工帮我找车 ›</span>
+          </div>
+          <div class="zoom-mini">
+            <span>AI 外呼</span>
+            <div class="zoom-sw"></div>
+          </div>
+        </div>
+        <div class="zoom-cap">标签 10.5pt，开关 33×19pt，与「人工帮我找车」同一行，右对齐；开启态仅用颜色区分，不加红点。</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 决策 -->
+  <section class="block">
+    <h2>为什么压到右上角</h2>
+    <p class="bdesc">入口越小，越要保证"看得见但不抢戏"。状态卡本身已经承载了"谁在帮我找车"，授权信息依附在它上面最省认知成本。</p>
+    <div class="cards">
+      <div class="dcard">
+        <div class="no">01</div>
+        <h4>零新增高度</h4>
+        <p>整张页面卡片顺序、间距、首屏露出内容与原页面<b>完全一致</b>，只是把状态卡第一行的空白位置用起来，不新增第 7 张卡。</p>
+      </div>
+      <div class="dcard">
+        <div class="no">02</div>
+        <h4>小入口，大热区</h4>
+        <p>视觉只有 33×19pt，但点击热区外扩到<b>标签 + 开关整体 88×44pt</b>，避免小控件误点；点空白处也能唤起弹窗。</p>
+      </div>
+      <div class="dcard">
+        <div class="no">03</div>
+        <h4>开关横向移动距离缩短</h4>
+        <p>微缩开关的滑轨 33pt、行程 14pt，滑动/点击都更轻；同时关闭态靠标签变色（「本单不呼」）提示，不只依赖开关颜色。</p>
+      </div>
+      <div class="dcard">
+        <div class="no">04</div>
+        <h4>状态卡不跟着变灰</h4>
+        <p>「调度员为您找车中，126 位司机已查看」保持浅红底与黑色大字。关闭电话不等于停止找车，视觉上也不能让用户以为服务停了。</p>
+      </div>
+      <div class="dcard">
+        <div class="no">05</div>
+        <h4>关闭仍要二选一</h4>
+        <p>入口变小后更容易误触，所以点击<b>不直接生效</b>，先进弹窗选「仅本单 / 今日」，默认选中可逆的「仅本单」。</p>
+      </div>
+      <div class="dcard">
+        <div class="no">06</div>
+        <h4>入口小，说明不能省</h4>
+        <p>卡片上只留「AI 外呼」四个字，把"会打电话确认车源和价格"的解释移到弹窗首行，避免小字挤在状态卡里破坏排版。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 规则 -->
+  <section class="block">
+    <h2>状态与生效规则</h2>
+    <p class="bdesc">判定顺序建议：先看强制禁呼，再看本开关，最后看频次策略。否则开关会被历史投诉规则悄悄覆盖。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>场景</th><th>触发方式</th><th>页面表现</th><th>对外呼的影响</th><th>恢复条件</th></tr></thead>
+        <tbody>
+          <tr><td>默认开启</td><td>进入等待应答页</td><td>标签「AI 外呼」浅棕、开关橙色，不弹询问</td><td>按既有策略外呼（一呼 / 二呼，受频次与时段限制）</td><td>—</td></tr>
+          <tr><td>本单关闭</td><td>点开关 → 选「仅本单」→ 确认</td><td>标签变「本单不呼」并转橙红，开关灰；状态卡其余不变</td><td>仅该订单不再外呼，App 内找车与四条优化项继续</td><td>下一笔新订单自动恢复 / 再次点击开关</td></tr>
+          <tr><td>今日关闭</td><td>点开关 → 选「今日」→ 确认</td><td>标签变「今日不呼」，开关灰</td><td>当日 24:00 前该用户全部订单不外呼</td><td>次日 00:00 自动恢复 / 当天可手动重开</td></tr>
+          <tr><td>通话中切换</td><td>外呼接通期间点关闭</td><td>开关即时置关，当前通话不挂断</td><td>当前通话继续，后续外呼（含二呼）不再发起</td><td>同本单 / 今日规则</td></tr>
+          <tr><td>已拒联 / 已拉黑</td><td>命中禁呼、投诉话术规则</td><td>开关置灰不可点，长按/点按提示「已按您的要求不再外呼」</td><td>强制不外呼，优先级高于本开关</td><td>走既有解禁流程，不通过本开关恢复</td></tr>
+          <tr><td>关闭期内发新单</td><td>「今日关闭」状态下发单</td><td>进入等待页不弹询问，标签直接显示「今日不呼」</td><td>当日新单同样不外呼</td><td>次日 00:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 文案 -->
+  <section class="block">
+    <h2>文案全集</h2>
+    <p class="bdesc">入口收起后，解释成本必须转移到弹窗里，且仍不使用"将失去特权"这类威吓式表达。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>位置</th><th>文案</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>入口标签（开）</td><td>AI 外呼</td><td>4 字，10.5pt，浅棕，弱于「126 位司机已查看」</td></tr>
+          <tr><td>入口标签（关）</td><td>本单不呼 / 今日不呼</td><td>变橙红加粗，不开弹窗也能看出关闭范围</td></tr>
+          <tr><td>弹窗标题</td><td>关闭 AI 外呼？</td><td>与入口同名，用户不会怀疑是两件事</td></tr>
+          <tr><td>弹窗说明</td><td>关闭后 AI 不再给您打电话；找车不会停止，司机报价仍会在 App 内通知您。</td><td>最关键的一句，前置消除"关了就不找了"的误解</td></tr>
+          <tr><td>权益标题</td><td>关闭后，以下电话服务将暂停</td><td>"暂停"而非"失去"，语气中性</td></tr>
+          <tr><td>选项一</td><td>仅本单关闭 / 本单不再来电，下一笔新订单自动恢复开启</td><td>默认选中，标「推荐」</td></tr>
+          <tr><td>选项二</td><td>今日关闭 / 今天 24:00 前不再来电，明日 00:00 自动恢复</td><td>给出确切恢复时间，消除"永久关闭"担忧</td></tr>
+          <tr><td>主按钮</td><td>确认关闭</td><td>深灰而非品牌橙，不用高饱和色鼓励破坏性操作</td></tr>
+          <tr><td>次按钮</td><td>继续开启 AI 外呼</td><td>文字按钮，明确的安全出口</td></tr>
+          <tr><td>Toast</td><td>已关闭本单 AI 外呼 · 撤销</td><td>轻提示覆盖误触，6 秒内可恢复</td></tr>
+          <tr><td>置灰态</td><td>已按您的要求不再外呼，如需恢复请联系客服</td><td>与投诉 / 拉黑口径同源，不给开关留后门</td></tr>
+          <tr><td>设置页同步</td><td>AI 外呼设置 · 今日已关闭（明日 00:00 恢复）</td><td>「我的」里保留可查可改入口</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 待定 -->
+  <section class="block">
+    <h2>需要产品侧拍板的三个点</h2>
+    <p class="bdesc">这三点会改变文案措辞与开关的开放范围，建议评审时一次定掉。</p>
+    <div class="open-q">
+      <div class="q">
+        <b>1. 小入口是否会让关闭率过低？</b>
+        <p>入口越小越容易被忽略，可能"看起来有选择、实际没人用"。建议上线时同时看<b>开关曝光率与点击率</b>；若点击率低于 1%，说明入口位置需要再评估，而不是文案问题。</p>
+      </div>
+      <div class="q">
+        <b>2. 关闭是否影响派单优先级？</b>
+        <p>建议<b>不影响</b>。若"关闭 = 降权"写进规则，用户被提醒后只能被迫开启，授权就成了摆设，也容易被质疑变相强制。</p>
+      </div>
+      <div class="q">
+        <b>3. 外呼只用于议价，还是也用于接单通知？</b>
+        <p>若同时承担"司机接单提醒"，关闭后必须提供替代触达（push + 短信 + 站内信），否则会因漏接产生新投诉，开关反而制造问题。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 指标 -->
+  <section class="block">
+    <h2>上线后看什么</h2>
+    <p class="bdesc">开关是减法功能，衡量标准不是用得越多越好，而是它有没有让不愿被呼的人退出、同时不伤成单。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>定义</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>开关曝光率</td><td>看到入口的订单数 / 等待应答页订单数</td><td>验证"对所有人展示"是否落地</td></tr>
+          <tr><td>入口点击率</td><td>点开关订单数 / 曝光订单数</td><td>小入口的核心风险指标，低于 1% 需重新评估位置</td></tr>
+          <tr><td>关闭率</td><td>关闭订单数 / 曝光订单数</td><td>判断打扰水位；过高说明频次或时段有问题</td></tr>
+          <tr><td>本单 : 今日 占比</td><td>两种关闭各自的订单占比</td><td>「今日」占比高 = 存在持续性打扰，需查频次与拉黑口径</td></tr>
+          <tr><td>撤销 / 重开率</td><td>关闭后 24h 内重新开启的订单占比</td><td>过高说明弹窗文案或默认项让用户误触</td></tr>
+          <tr><td>关闭用户成单时长</td><td>关闭订单的接单时长 vs 同期未关闭订单</td><td>验证"不打电话是否影响找车效率"，本方案最大风险点</td></tr>
+          <tr><td>关闭用户投诉率</td><td>关闭用户万单投诉率 vs 全量</td><td>若显著更低，说明当前外呼确有过量，可反哺频次策略</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    以真实货拉拉等待应答页截图（20:41 / 等待司机接单 / 人工帮我找车 126 位司机已查看）为底稿复刻，新增元素仅两项：状态卡右上角迷你开关、关闭弹层。<br>
+    页面中的司机数、出价、优惠券、倒计时为原页面示例值，仅用于还原布局。
+  </footer>
+</div>
+
+<script>
+(function(){
+  var mini = document.getElementById('mini');
+  var miniLabel = document.getElementById('miniLabel');
+  var sw = document.getElementById('sw');
+  var mask = document.getElementById('mask');
+  var sheet = document.getElementById('sheet');
+  var toast = document.getElementById('toast');
+  var toastMsg = document.getElementById('toastMsg');
+  var undoBtn = document.getElementById('undoBtn');
+  var cap = document.getElementById('capState');
+
+  var state = { mode:'on', sheetOpen:false, choice:'order' };
+  var toastTimer = null;
+
+  var NOTES = {
+    'on': {
+      title:'默认态：所有人可见，默认开启',
+      desc:'开关收进状态卡第一行右侧，与「人工帮我找车」同一水平线。整页卡片顺序、间距、首屏露出内容与原页面一致，没有新增卡片、没有新增高度。',
+      kv:[['位置','找车状态卡第一行右侧，与人工找车标签同一行'],
+          ['尺寸','标签 10.5pt + 开关 33×19pt，整体热区 88×44pt'],
+          ['默认值','开启；仅命中禁呼 / 投诉规则的用户置灰'],
+          ['不打扰','首次进入不弹窗、不做红点，也不加引导气泡']]
+    },
+    'sheet': {
+      title:'关闭弹窗：入口变小后更要确认',
+      desc:'小控件更容易误触，所以点击不直接生效，先让用户看清代价并选范围。默认选中"仅本单"，因为它是可逆项。',
+      kv:[['标题','问句「关闭 AI 外呼？」，与入口同名'],
+          ['第一句','关闭后不再打电话，但找车不会停止'],
+          ['权益区','三条电话服务，语气中性（"将暂停"）'],
+          ['选项','仅本单（推荐）/ 今日，均写明恢复时间'],
+          ['主按钮','深灰「确认关闭」，不用品牌橙鼓励破坏性操作']]
+    },
+    'order-off': {
+      title:'本单关闭：只换标签，不换整张卡',
+      desc:'状态卡保持浅红底与「126 位司机已查看」，只把入口标签换成「本单不呼」并转橙红。用户既能看出电话已关，也不会以为找车停了。',
+      kv:[['标签','「本单不呼」，10.5pt 加粗橙红'],
+          ['开关','置灰关闭；再次点击即恢复，无需进设置'],
+          ['状态卡','浅红底、司机查看数、深度诊断全部不变'],
+          ['恢复','下一笔新订单自动恢复开启'],
+          ['撤销','关闭后 toast 可撤销，覆盖误触']]
+    },
+    'day-off': {
+      title:'今日关闭：写明恢复时间，允许反悔',
+      desc:'粘性最强的一档，入口处只能放 4 个字，所以恢复时间必须在弹窗和设置页都写死，避免用户以为永久关闭。',
+      kv:[['标签','「今日不呼」'],
+          ['弹窗','已写明「今天 24:00 前不再来电，明日 00:00 自动恢复」'],
+          ['新单','当日后续发单不再询问，标签直接显示「今日不呼」'],
+          ['恢复','次日 00:00 自动恢复；当天可手动重开'],
+          ['同步','「我的 - 外呼设置」展示同一状态']]
+    }
+  };
+
+  function setTab(t){
+    document.querySelectorAll('.tab').forEach(function(b){
+      b.classList.toggle('active', b.dataset.state === t);
+    });
+    var n = NOTES[t] || NOTES['on'];
+    document.getElementById('pTitle').textContent = n.title;
+    document.getElementById('pDesc').textContent = n.desc;
+    document.getElementById('pKv').innerHTML = n.kv.map(function(r){
+      return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>';
+    }).join('');
+  }
+
+  function render(){
+    var mode = state.mode;
+    var off = mode !== 'on';
+    mini.classList.toggle('off', off);
+    sw.checked = !off;
+
+    if(mode === 'on'){
+      miniLabel.textContent = 'AI 外呼';
+      cap.textContent = '默认开启';
+    } else if(mode === 'order-off'){
+      miniLabel.textContent = '本单不呼';
+      cap.textContent = '本单关闭';
+    } else {
+      miniLabel.textContent = '今日不呼';
+      cap.textContent = '今日关闭';
+    }
+
+    mask.classList.toggle('show', state.sheetOpen);
+    sheet.classList.toggle('show', state.sheetOpen);
+  }
+
+  function openSheet(){
+    state.sheetOpen = true;
+    state.choice = 'order';
+    document.querySelectorAll('.opt').forEach(function(o){
+      var on = o.dataset.opt === 'order';
+      o.classList.toggle('selected', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+      o.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    render();
+    setTab('sheet');
+  }
+
+  function showToast(msg, undoable){
+    toastMsg.textContent = msg;
+    undoBtn.style.display = undoable ? 'inline-block' : 'none';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 6000);
+  }
+
+  /* 开关本身：关闭走弹窗，开启直接生效 */
+  sw.addEventListener('change', function(){
+    if(sw.checked){
+      state.mode = 'on';
+      state.sheetOpen = false;
+      render();
+      setTab('on');
+      showToast('已开启 AI 外呼，AI 会尽快联系您', false);
+    } else {
+      sw.checked = true;
+      openSheet();
+    }
+  });
+
+  /* 点标签也能唤起同一入口 */
+  miniLabel.addEventListener('click', function(){
+    if(state.mode === 'on'){ openSheet(); }
+    else {
+      state.mode = 'on';
+      render();
+      setTab('on');
+      showToast('已开启 AI 外呼', false);
+    }
+  });
+
+  document.querySelectorAll('.opt').forEach(function(o){
+    var pick = function(){
+      state.choice = o.dataset.opt;
+      document.querySelectorAll('.opt').forEach(function(x){
+        var on = x.dataset.opt === state.choice;
+        x.classList.toggle('selected', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+        x.setAttribute('tabindex', on ? '0' : '-1');
+      });
+    };
+    o.addEventListener('click', pick);
+    o.addEventListener('keydown', function(e){
+      if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); pick(); }
+    });
+  });
+
+  document.getElementById('confirmBtn').addEventListener('click', function(){
+    var isOrder = state.choice === 'order';
+    state.mode = isOrder ? 'order-off' : 'day-off';
+    state.sheetOpen = false;
+    render();
+    setTab(state.mode);
+    showToast(isOrder ? '已关闭本单 AI 外呼' : '今日已关闭 AI 外呼，明日 00:00 恢复', true);
+  });
+
+  function cancelSheet(){
+    state.sheetOpen = false;
+    render();
+    setTab('on');
+  }
+  document.getElementById('cancelBtn').addEventListener('click', cancelSheet);
+  document.getElementById('sheetX').addEventListener('click', cancelSheet);
+  mask.addEventListener('click', cancelSheet);
+
+  undoBtn.addEventListener('click', function(){
+    state.mode = 'on';
+    render();
+    setTab('on');
+    toast.classList.remove('show');
+    showToast('已恢复 AI 外呼', false);
+  });
+
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.state;
+      if(t === 'sheet'){ openSheet(); return; }
+      state.mode = t;
+      state.sheetOpen = false;
+      render();
+      setTab(t);
+    });
+  });
+
+  render();
+  setTab('on');
+})();
+</script>
+</body>
+</html>

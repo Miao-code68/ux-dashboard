@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>货拉拉 · AI 外呼开关 全链路设计稿</title>
+<title>货拉拉 · 接听 AI 电话 设计稿</title>
 <style>
   :root{
     --orange:#FF6A00;
@@ -185,8 +185,8 @@
   <div class="board-head">
     <div class="bh-left">
       <div class="eyebrow">货拉拉 · 等待应答页 / 交互设计稿</div>
-      <h1>AI 外呼开关<span>同意外呼 · 默认开启 · 关闭二选一</span></h1>
-      <p>入口收在「人工帮我找车」状态卡右上角，整页仅此一处改动；关闭时进入底部弹层，选择本单或今日。</p>
+      <h1>接听 AI 电话<span>用户视角命名 · 默认接听 · 不接二选一</span></h1>
+      <p>入口收在「人工帮我找车」状态卡右上角，整页仅此一处改动；点开关不直接生效，进入底部弹层选择本单或今日。</p>
     </div>
     <div class="bh-right">
       <span class="chip">375 × 812</span>
@@ -199,8 +199,8 @@
 
   <div class="spec">
     <div><dt>入口尺寸</dt><dd>33 × 19pt <em>热区 84 × 41pt</em></dd></div>
-    <div><dt>默认状态</dt><dd>开启 <em>仅命中禁呼规则时置灰</em></dd></div>
-    <div><dt>关闭方式</dt><dd>仅本单 / 今日 <em>默认选中「仅本单」</em></dd></div>
+    <div><dt>默认状态</dt><dd>接听 <em>仅命中禁呼规则时置灰</em></dd></div>
+    <div><dt>不接方式</dt><dd>仅本单 / 今日 <em>默认选中「仅本单」</em></dd></div>
     <div><dt>恢复规则</dt><dd>下一单 / 次日 00:00 <em>随时可手动重开</em></dd></div>
     <div><dt>主按钮</dt><dd>#3A3A3A <em>不用品牌橙鼓励关闭</em></dd></div>
   </div>
@@ -269,52 +269,52 @@
   function sheet(){
     return '<div class="mask"></div><div class="sheet">'
       + '<div class="grab"></div>'
-      + '<div class="sheet-head"><div class="sheet-title">关闭 AI 外呼？</div><div class="sheet-x">✕</div></div>'
-      + '<p class="sheet-sub">关闭后 AI 不再给您打电话；找车不会停止，司机报价仍会在 App 内通知您。</p>'
-      + '<div class="rights"><div class="rights-t">关闭后，以下电话服务将暂停</div>'
+      + '<div class="sheet-head"><div class="sheet-title">不再接听 AI 电话？</div><div class="sheet-x">✕</div></div>'
+      + '<p class="sheet-sub">不接之后 AI 不会拨打您的电话；找车不会停止，司机报价仍会在 App 内通知您。</p>'
+      + '<div class="rights"><div class="rights-t">不接之后，以下电话服务将暂停</div>'
       + '<div class="ritem"><div class="rnum">1</div><div><b>AI 代您与司机议价</b><p>加价、谈价由 AI 在电话里帮您完成</p></div></div>'
       + '<div class="ritem"><div class="rnum">2</div><div><b>AI 主动联系高意向司机</b><p>电话触达更直接，通常比纯线上更快锁定车源</p></div></div>'
       + '<div class="ritem"><div class="rnum">3</div><div><b>司机改价 / 接单的来电同步</b><p>避免因未看到消息而错过车源</p></div></div>'
       + '</div>'
-      + '<div class="opts"><div class="opts-t">请选择关闭时长</div>'
-      + '<div class="opt selected"><div class="radio"></div><div><b>仅本单关闭<span class="rec">推荐</span></b><p>本单不再来电，下一笔新订单自动恢复开启</p></div></div>'
-      + '<div class="opt"><div class="radio"></div><div><b>今日关闭</b><p>今天 24:00 前不再来电，明日 00:00 自动恢复</p></div></div>'
+      + '<div class="opts"><div class="opts-t">请选择不接的时长</div>'
+      + '<div class="opt selected"><div class="radio"></div><div><b>仅本单不接<span class="rec">推荐</span></b><p>本单不再打来，下一笔新订单自动恢复接听</p></div></div>'
+      + '<div class="opt"><div class="radio"></div><div><b>今日不接</b><p>今天 24:00 前不再打来，明日 00:00 自动恢复</p></div></div>'
       + '</div>'
-      + '<div class="sheet-primary">确认关闭</div>'
-      + '<div class="sheet-cancel">继续开启 AI 外呼</div>'
+      + '<div class="sheet-primary">确认，不接电话</div>'
+      + '<div class="sheet-cancel">保持接听</div>'
       + '</div>';
   }
 
   function screen(mode){
     var off = mode !== 'on';
-    var label = mode === 'order-off' ? '本单不呼' : (mode === 'day-off' ? '今日不呼' : 'AI 外呼');
+    var label = mode === 'order-off' ? '本单不接' : (mode === 'day-off' ? '今日不接' : '接听 AI 电话');
     var html = '<div class="phone">' + statusbar() + nav()
       + '<div class="banner"><span>绑定公众号，领取188元优惠券</span><span class="link">点击领取 ›</span></div>'
       + '<div class="scroll">' + seekCard(off, label) + diag() + price() + tips() + adjust() + '</div>';
     if(mode === 'sheet'){ html += sheet(); }
     if(mode === 'order-off'){
-      html += '<div class="toast"><span>已关闭本单 AI 外呼</span><span>撤销</span></div>';
+      html += '<div class="toast"><span>本单已不接 AI 电话</span><span>撤销</span></div>';
     }
     return html + '</div>';
   }
 
   var COLS = [
-    { idx:'01', mode:'on', title:'默认开启', sub:'所有人可见', hot:false,
+    { idx:'01', mode:'on', title:'默认接听', sub:'所有人可见', hot:false,
       cap:['入口在状态卡<b>第一行右侧</b>，与「人工帮我找车」同行，不新增卡片、不占首屏高度。',
-           '标签 10.5pt 弱于 126 位司机，避免抢视觉重心；开关 33×19pt，仅开状态用颜色区分。',
+           '标签取名<b>「接听 AI 电话」</b>——主语是用户、动作是接听，不用「外呼」这类平台黑话。',
            '首屏仍然完整露出深度诊断、我的出价与前两条优化项。'] },
-    { idx:'02', mode:'sheet', title:'点击关闭', sub:'必须先选时长', hot:true,
+    { idx:'02', mode:'sheet', title:'点开关', sub:'必须先选时长', hot:true,
       cap:['点开关<b>不直接生效</b>，先弹层二选一，默认选中可逆的「仅本单」。',
-           '首句先写清 <b>「关闭后不再打电话，但找车不会停止」</b>，消除最大误解。',
-           '主按钮深灰 #3A3A3A，不用品牌橙鼓励破坏性操作；下方保留文字安全出口。'] },
-    { idx:'03', mode:'order-off', title:'本单关闭', sub:'下一单自动恢复', hot:false,
-      cap:['只把入口标签换成<b>「本单不呼」</b>并转橙红，状态卡底色与文案全部不变。',
-           '126 位司机、深度诊断、四条优化项照常，用户能看出电话关了、找车没停。',
-           'Toast 提供撤销，下一笔新订单自动恢复开启。'] },
-    { idx:'04', mode:'day-off', title:'今日关闭', sub:'次日 00:00 恢复', hot:false,
-      cap:['标签变<b>「今日不呼」</b>，弹层中已写明确切恢复时间，避免被理解成永久关闭。',
+           '首句先写清 <b>「不接之后不再打来，但找车不会停止」</b>，消除最大误解。',
+           '主按钮深灰 #3A3A3A，不用品牌橙鼓励破坏性操作；下方保留「保持接听」安全出口。'] },
+    { idx:'03', mode:'order-off', title:'本单不接', sub:'下一单自动恢复', hot:false,
+      cap:['只把入口标签换成<b>「本单不接」</b>并转橙红，状态卡底色与文案全部不变。',
+           '126 位司机、深度诊断、四条优化项照常，用户能看出电话停了、找车没停。',
+           'Toast 提供撤销，下一笔新订单自动恢复接听。'] },
+    { idx:'04', mode:'day-off', title:'今日不接', sub:'次日 00:00 恢复', hot:false,
+      cap:['标签变<b>「今日不接」</b>，弹层中已写明确切恢复时间，避免被理解成永久关闭。',
            '当日后续新单不再弹窗询问，直接沿用灰态，减少重复打扰。',
-           '「我的 - 外呼设置」同步同一状态，可随时手动重开。'] }
+           '「我的 - AI 电话设置」同步同一状态，可随时手动重开。'] }
   ];
 
   var board = document.getElementById('board');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>货拉拉 · 等待应答页「AI 外呼」开关</title>
+<title>货拉拉 · 等待应答页「接听 AI 电话」开关</title>
 <style>
   :root{
     --orange:#FF6A00;
@@ -312,15 +312,15 @@
 
   <header>
     <div class="eyebrow">货拉拉 · 等待应答页 / 交互方案</div>
-    <h1>AI 外呼开关：收进找车状态卡的右上角</h1>
+    <h1>接听 AI 电话：收进找车状态卡的右上角</h1>
     <p class="lead">
-      入口从独立卡片压缩为<b>状态卡右上角的一枚迷你开关（33×19pt）</b>，不占首屏空间、不打断「调度员找车中」的视觉重心；点击关闭时仍走二选一：
-      <b>仅本单</b> / <b>今日</b>。
+      开关不叫「AI 外呼」——那是平台口径的行业黑话，用户读到只会想到骚扰电话。改成用户视角的<b>「接听 AI 电话」</b>：开启＝愿意接，
+      关闭＝本单不接 / 今日不接。位置仍是状态卡右上角的一枚迷你开关（33×19pt），不占首屏、不打断「调度员找车中」。
     </p>
     <div class="hintbar">
       <span><i>01</i>入口 33×19pt，右上角</span>
-      <span><i>02</i>默认开启，不弹询问</span>
-      <span><i>03</i>关闭二选一，默认「本单」</span>
+      <span><i>02</i>默认接听，不弹询问</span>
+      <span><i>03</i>不接时二选一：本单 / 今日</span>
       <span><i>04</i>状态卡其余部分不变</span>
     </div>
   </header>
@@ -369,9 +369,9 @@
               </div>
 
               <div class="mini" id="mini">
-                <span class="mini-t" id="miniLabel">AI 外呼</span>
+                <span class="mini-t" id="miniLabel">接听 AI 电话</span>
                 <label class="switch sm">
-                  <input type="checkbox" id="sw" checked aria-label="AI 外呼开关">
+                  <input type="checkbox" id="sw" checked aria-label="接听 AI 电话">
                   <span class="slider"></span>
                 </label>
               </div>
@@ -477,13 +477,13 @@
         <div class="sheet" id="sheet">
           <div class="grab"></div>
           <div class="sheet-head">
-            <div class="sheet-title">关闭 AI 外呼？</div>
+            <div class="sheet-title">不再接听 AI 电话？</div>
             <button class="sheet-x" id="sheetX">✕</button>
           </div>
-          <p class="sheet-sub">关闭后 AI 不再给您打电话；找车不会停止，司机报价仍会在 App 内通知您。</p>
+          <p class="sheet-sub">不接之后 AI 不会拨打您的电话；找车不会停止，司机报价仍会在 App 内通知您。</p>
 
           <div class="rights">
-            <div class="rights-t">关闭后，以下电话服务将暂停</div>
+            <div class="rights-t">不接之后，以下电话服务将暂停</div>
             <div class="ritem">
               <div class="rnum">1</div>
               <div><b>AI 代您与司机议价</b><p>加价、谈价由 AI 在电话里帮您完成</p></div>
@@ -499,53 +499,53 @@
           </div>
 
           <div class="opts">
-            <div class="opts-t">请选择关闭时长</div>
+            <div class="opts-t">请选择不接的时长</div>
             <div class="opt selected" data-opt="order" role="radio" tabindex="0" aria-checked="true">
               <div class="radio"></div>
               <div>
-                <b>仅本单关闭<span class="rec">推荐</span></b>
-                <p>本单不再来电，下一笔新订单自动恢复开启</p>
+                <b>仅本单不接<span class="rec">推荐</span></b>
+                <p>本单不再打来，下一笔新订单自动恢复接听</p>
               </div>
             </div>
             <div class="opt" data-opt="day" role="radio" tabindex="-1" aria-checked="false">
               <div class="radio"></div>
               <div>
-                <b>今日关闭</b>
-                <p>今天 24:00 前不再来电，明日 00:00 自动恢复</p>
+                <b>今日不接</b>
+                <p>今天 24:00 前不再打来，明日 00:00 自动恢复</p>
               </div>
             </div>
           </div>
 
-          <button class="sheet-primary" id="confirmBtn">确认关闭</button>
-          <button class="sheet-cancel" id="cancelBtn">继续开启 AI 外呼</button>
+          <button class="sheet-primary" id="confirmBtn">确认，不接电话</button>
+          <button class="sheet-cancel" id="cancelBtn">保持接听</button>
         </div>
 
         <div class="toast" id="toast">
-          <span id="toastMsg">已关闭本单 AI 外呼</span>
+          <span id="toastMsg">本单已不接 AI 电话</span>
           <button id="undoBtn">撤销</button>
         </div>
 
       </div>
-      <div class="phone-cap">可点击右上角开关体验 · 当前：<b id="capState">默认开启</b></div>
+      <div class="phone-cap">可点击右上角开关体验 · 当前：<b id="capState">默认接听</b></div>
     </div>
 
     <aside class="side">
       <div class="tabs">
         <button class="tab active" data-state="on">① 默认开启</button>
-        <button class="tab" data-state="sheet">② 关闭弹窗</button>
-        <button class="tab" data-state="order-off">③ 本单关闭</button>
-        <button class="tab" data-state="day-off">④ 今日关闭</button>
+        <button class="tab" data-state="sheet">② 不接弹窗</button>
+        <button class="tab" data-state="order-off">③ 本单不接</button>
+        <button class="tab" data-state="day-off">④ 今日不接</button>
       </div>
 
       <div class="panel">
-        <h3 id="pTitle">默认态：所有人可见，默认开启</h3>
+        <h3 id="pTitle">默认态：所有人可见，默认接听</h3>
         <p class="p-desc" id="pDesc"></p>
         <dl class="kv" id="pKv"></dl>
 
         <div class="slot">
           <div class="slot-t">这一屏只改了哪里</div>
           <div class="slot-row"><span>不动</span><span>优惠条、状态卡主体、深度诊断、我的出价、四条优化项、可调整信息</span></div>
-          <div class="slot-row"><span>新增</span><span>状态卡右上角的迷你开关（33×19pt）+ 关闭弹层</span></div>
+          <div class="slot-row"><span>新增</span><span>状态卡右上角的迷你开关（33×19pt）+ 不接电话时的底部弹层</span></div>
         </div>
       </div>
 
@@ -559,11 +559,11 @@
             <span class="zoom-pill">人工帮我找车 ›</span>
           </div>
           <div class="zoom-mini">
-            <span>AI 外呼</span>
+            <span>接听 AI 电话</span>
             <div class="zoom-sw"></div>
           </div>
         </div>
-        <div class="zoom-cap">标签 10.5pt，开关 33×19pt，与「人工帮我找车」同一行，右对齐；开启态仅用颜色区分，不加红点。</div>
+        <div class="zoom-cap">标签 10.5pt、开关 33×19pt，与「人工帮我找车」同行右对齐；接听态只用颜色区分，不加红点。</div>
       </div>
     </aside>
   </div>
@@ -586,22 +586,22 @@
       <div class="dcard">
         <div class="no">03</div>
         <h4>开关横向移动距离缩短</h4>
-        <p>微缩开关的滑轨 33pt、行程 14pt，滑动/点击都更轻；同时关闭态靠标签变色（「本单不呼」）提示，不只依赖开关颜色。</p>
+        <p>微缩开关的滑轨 33pt、行程 14pt，滑动/点击都更轻；同时不接状态靠标签变色（「本单不接」）提示，不只依赖开关颜色。</p>
       </div>
       <div class="dcard">
         <div class="no">04</div>
         <h4>状态卡不跟着变灰</h4>
-        <p>「调度员为您找车中，126 位司机已查看」保持浅红底与黑色大字。关闭电话不等于停止找车，视觉上也不能让用户以为服务停了。</p>
+        <p>「调度员为您找车中，126 位司机已查看」保持浅红底与黑色大字。不接电话不等于停止找车，视觉上也不能让用户以为服务停了。</p>
       </div>
       <div class="dcard">
         <div class="no">05</div>
-        <h4>关闭仍要二选一</h4>
+        <h4>不接仍要二选一</h4>
         <p>入口变小后更容易误触，所以点击<b>不直接生效</b>，先进弹窗选「仅本单 / 今日」，默认选中可逆的「仅本单」。</p>
       </div>
       <div class="dcard">
         <div class="no">06</div>
-        <h4>入口小，说明不能省</h4>
-        <p>卡片上只留「AI 外呼」四个字，把"会打电话确认车源和价格"的解释移到弹窗首行，避免小字挤在状态卡里破坏排版。</p>
+        <h4>名字比开关本身更重要</h4>
+        <p>不叫「AI 外呼」——「外呼」是平台侧黑话，用户读到只会想到机器人推销电话。改成<b>「接听 AI 电话」</b>：主语是用户、动作是接听，开启＝我愿意接；不接时标签直接变「本单不接 / 今日不接」。同时保留"电话"二字，不掩盖会打电话这件事，避免合规风险。</p>
       </div>
     </div>
   </section>
@@ -612,14 +612,14 @@
     <p class="bdesc">判定顺序建议：先看强制禁呼，再看本开关，最后看频次策略。否则开关会被历史投诉规则悄悄覆盖。</p>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>场景</th><th>触发方式</th><th>页面表现</th><th>对外呼的影响</th><th>恢复条件</th></tr></thead>
+        <thead><tr><th>场景</th><th>触发方式</th><th>页面表现</th><th>对来电的影响</th><th>恢复条件</th></tr></thead>
         <tbody>
-          <tr><td>默认开启</td><td>进入等待应答页</td><td>标签「AI 外呼」浅棕、开关橙色，不弹询问</td><td>按既有策略外呼（一呼 / 二呼，受频次与时段限制）</td><td>—</td></tr>
-          <tr><td>本单关闭</td><td>点开关 → 选「仅本单」→ 确认</td><td>标签变「本单不呼」并转橙红，开关灰；状态卡其余不变</td><td>仅该订单不再外呼，App 内找车与四条优化项继续</td><td>下一笔新订单自动恢复 / 再次点击开关</td></tr>
-          <tr><td>今日关闭</td><td>点开关 → 选「今日」→ 确认</td><td>标签变「今日不呼」，开关灰</td><td>当日 24:00 前该用户全部订单不外呼</td><td>次日 00:00 自动恢复 / 当天可手动重开</td></tr>
-          <tr><td>通话中切换</td><td>外呼接通期间点关闭</td><td>开关即时置关，当前通话不挂断</td><td>当前通话继续，后续外呼（含二呼）不再发起</td><td>同本单 / 今日规则</td></tr>
-          <tr><td>已拒联 / 已拉黑</td><td>命中禁呼、投诉话术规则</td><td>开关置灰不可点，长按/点按提示「已按您的要求不再外呼」</td><td>强制不外呼，优先级高于本开关</td><td>走既有解禁流程，不通过本开关恢复</td></tr>
-          <tr><td>关闭期内发新单</td><td>「今日关闭」状态下发单</td><td>进入等待页不弹询问，标签直接显示「今日不呼」</td><td>当日新单同样不外呼</td><td>次日 00:00</td></tr>
+          <tr><td>默认接听</td><td>进入等待应答页</td><td>标签「接听 AI 电话」浅棕、开关橙色，不弹询问</td><td>按既有策略拨打电话（一呼 / 二呼，受频次与时段限制）</td><td>—</td></tr>
+          <tr><td>本单不接</td><td>点开关 → 选「仅本单」→ 确认</td><td>标签变「本单不接」并转橙红，开关灰；状态卡其余不变</td><td>仅该订单不再来电，App 内找车与四条优化项继续</td><td>下一笔新订单自动恢复 / 再次点击开关</td></tr>
+          <tr><td>今日不接</td><td>点开关 → 选「今日」→ 确认</td><td>标签变「今日不接」，开关灰</td><td>当日 24:00 前该用户全部订单不再来电</td><td>次日 00:00 自动恢复 / 当天可手动重开</td></tr>
+          <tr><td>通话中切换</td><td>来电接通期间点不接</td><td>开关即时置关，当前通话不挂断</td><td>当前通话继续，后续来电（含二呼）不再发起</td><td>同本单 / 今日规则</td></tr>
+          <tr><td>已拒联 / 已拉黑</td><td>命中禁呼、投诉话术规则</td><td>开关置灰不可点，长按/点按提示「已按您的要求不再来电」</td><td>强制不再来电，优先级高于本开关</td><td>走既有解禁流程，不通过本开关恢复</td></tr>
+          <tr><td>不接期内发新单</td><td>「今日不接」状态下发单</td><td>进入等待页不弹询问，标签直接显示「今日不接」</td><td>当日新单同样不再来电</td><td>次日 00:00</td></tr>
         </tbody>
       </table>
     </div>
@@ -633,18 +633,18 @@
       <table>
         <thead><tr><th>位置</th><th>文案</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>入口标签（开）</td><td>AI 外呼</td><td>4 字，10.5pt，浅棕，弱于「126 位司机已查看」</td></tr>
-          <tr><td>入口标签（关）</td><td>本单不呼 / 今日不呼</td><td>变橙红加粗，不开弹窗也能看出关闭范围</td></tr>
-          <tr><td>弹窗标题</td><td>关闭 AI 外呼？</td><td>与入口同名，用户不会怀疑是两件事</td></tr>
-          <tr><td>弹窗说明</td><td>关闭后 AI 不再给您打电话；找车不会停止，司机报价仍会在 App 内通知您。</td><td>最关键的一句，前置消除"关了就不找了"的误解</td></tr>
-          <tr><td>权益标题</td><td>关闭后，以下电话服务将暂停</td><td>"暂停"而非"失去"，语气中性</td></tr>
-          <tr><td>选项一</td><td>仅本单关闭 / 本单不再来电，下一笔新订单自动恢复开启</td><td>默认选中，标「推荐」</td></tr>
-          <tr><td>选项二</td><td>今日关闭 / 今天 24:00 前不再来电，明日 00:00 自动恢复</td><td>给出确切恢复时间，消除"永久关闭"担忧</td></tr>
-          <tr><td>主按钮</td><td>确认关闭</td><td>深灰而非品牌橙，不用高饱和色鼓励破坏性操作</td></tr>
-          <tr><td>次按钮</td><td>继续开启 AI 外呼</td><td>文字按钮，明确的安全出口</td></tr>
-          <tr><td>Toast</td><td>已关闭本单 AI 外呼 · 撤销</td><td>轻提示覆盖误触，6 秒内可恢复</td></tr>
-          <tr><td>置灰态</td><td>已按您的要求不再外呼，如需恢复请联系客服</td><td>与投诉 / 拉黑口径同源，不给开关留后门</td></tr>
-          <tr><td>设置页同步</td><td>AI 外呼设置 · 今日已关闭（明日 00:00 恢复）</td><td>「我的」里保留可查可改入口</td></tr>
+          <tr><td>入口标签（接听）</td><td>接听 AI 电话</td><td>6 字，10.5pt，浅棕，弱于「126 位司机已查看」；不用「外呼」这类平台黑话</td></tr>
+          <tr><td>入口标签（不接）</td><td>本单不接 / 今日不接</td><td>变橙红加粗，不开弹窗也能看出范围</td></tr>
+          <tr><td>弹窗标题</td><td>不再接听 AI 电话？</td><td>问句，主语是用户，与入口同名</td></tr>
+          <tr><td>弹窗说明</td><td>不接之后 AI 不会拨打您的电话；找车不会停止，司机报价仍会在 App 内通知您。</td><td>最关键的一句，前置消除"不接就不找了"的误解</td></tr>
+          <tr><td>权益标题</td><td>不接之后，以下电话服务将暂停</td><td>"暂停"而非"失去"，语气中性</td></tr>
+          <tr><td>选项一</td><td>仅本单不接 / 本单不再打来，下一笔新订单自动恢复接听</td><td>默认选中，标「推荐」</td></tr>
+          <tr><td>选项二</td><td>今日不接 / 今天 24:00 前不再打来，明日 00:00 自动恢复</td><td>给出确切恢复时间，消除"永久关闭"担忧</td></tr>
+          <tr><td>主按钮</td><td>确认，不接电话</td><td>深灰而非品牌橙，不用高饱和色鼓励破坏性操作</td></tr>
+          <tr><td>次按钮</td><td>保持接听</td><td>文字按钮，明确的安全出口</td></tr>
+          <tr><td>Toast</td><td>本单已不接 AI 电话 · 撤销</td><td>轻提示覆盖误触，6 秒内可恢复</td></tr>
+          <tr><td>置灰态</td><td>已按您的要求不再来电，如需恢复请联系客服</td><td>与投诉 / 拉黑口径同源，不给开关留后门</td></tr>
+          <tr><td>设置页同步</td><td>AI 电话设置 · 今日不接（明日 00:00 恢复）</td><td>「我的」里保留可查可改入口</td></tr>
         </tbody>
       </table>
     </div>
@@ -656,16 +656,16 @@
     <p class="bdesc">这三点会改变文案措辞与开关的开放范围，建议评审时一次定掉。</p>
     <div class="open-q">
       <div class="q">
-        <b>1. 小入口是否会让关闭率过低？</b>
+        <b>1. 小入口是否会让使用率过低？</b>
         <p>入口越小越容易被忽略，可能"看起来有选择、实际没人用"。建议上线时同时看<b>开关曝光率与点击率</b>；若点击率低于 1%，说明入口位置需要再评估，而不是文案问题。</p>
       </div>
       <div class="q">
-        <b>2. 关闭是否影响派单优先级？</b>
-        <p>建议<b>不影响</b>。若"关闭 = 降权"写进规则，用户被提醒后只能被迫开启，授权就成了摆设，也容易被质疑变相强制。</p>
+        <b>2. 不接是否影响派单优先级？</b>
+        <p>建议<b>不影响</b>。若"不接 = 降权"写进规则，用户被提醒后只能被迫接听，授权就成了摆设，也容易被质疑变相强制。</p>
       </div>
       <div class="q">
-        <b>3. 外呼只用于议价，还是也用于接单通知？</b>
-        <p>若同时承担"司机接单提醒"，关闭后必须提供替代触达（push + 短信 + 站内信），否则会因漏接产生新投诉，开关反而制造问题。</p>
+        <b>3. 电话只用于议价，还是也用于接单通知？</b>
+        <p>若同时承担"司机接单提醒"，不接之后必须提供替代触达（push + 短信 + 站内信），否则会因漏接产生新投诉，开关反而制造问题。</p>
       </div>
     </div>
   </section>
@@ -673,25 +673,25 @@
   <!-- 指标 -->
   <section class="block">
     <h2>上线后看什么</h2>
-    <p class="bdesc">开关是减法功能，衡量标准不是用得越多越好，而是它有没有让不愿被呼的人退出、同时不伤成单。</p>
+    <p class="bdesc">开关是减法功能，衡量标准不是用得越多越好，而是它有没有让不想接电话的人退出、同时不伤成单。</p>
     <div class="tbl-wrap">
       <table>
         <thead><tr><th>指标</th><th>定义</th><th>用途</th></tr></thead>
         <tbody>
           <tr><td>开关曝光率</td><td>看到入口的订单数 / 等待应答页订单数</td><td>验证"对所有人展示"是否落地</td></tr>
           <tr><td>入口点击率</td><td>点开关订单数 / 曝光订单数</td><td>小入口的核心风险指标，低于 1% 需重新评估位置</td></tr>
-          <tr><td>关闭率</td><td>关闭订单数 / 曝光订单数</td><td>判断打扰水位；过高说明频次或时段有问题</td></tr>
-          <tr><td>本单 : 今日 占比</td><td>两种关闭各自的订单占比</td><td>「今日」占比高 = 存在持续性打扰，需查频次与拉黑口径</td></tr>
-          <tr><td>撤销 / 重开率</td><td>关闭后 24h 内重新开启的订单占比</td><td>过高说明弹窗文案或默认项让用户误触</td></tr>
-          <tr><td>关闭用户成单时长</td><td>关闭订单的接单时长 vs 同期未关闭订单</td><td>验证"不打电话是否影响找车效率"，本方案最大风险点</td></tr>
-          <tr><td>关闭用户投诉率</td><td>关闭用户万单投诉率 vs 全量</td><td>若显著更低，说明当前外呼确有过量，可反哺频次策略</td></tr>
+          <tr><td>不接率</td><td>选择不接的订单数 / 曝光订单数</td><td>判断打扰水位；过高说明频次或时段有问题</td></tr>
+          <tr><td>本单 : 今日 占比</td><td>两种不接范围各自的订单占比</td><td>「今日」占比高 = 存在持续性打扰，需查频次与拉黑口径</td></tr>
+          <tr><td>撤销 / 恢复接听率</td><td>不接后 24h 内重新开启的订单占比</td><td>过高说明弹窗文案或默认项让用户误触</td></tr>
+          <tr><td>不接用户成单时长</td><td>不接订单的接单时长 vs 同期未不接订单</td><td>验证"不打电话是否影响找车效率"，本方案最大风险点</td></tr>
+          <tr><td>不接用户投诉率</td><td>不接用户万单投诉率 vs 全量</td><td>若显著更低，说明当前来电频次确有过量，可反哺频次策略</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <footer>
-    以真实货拉拉等待应答页截图（20:41 / 等待司机接单 / 人工帮我找车 126 位司机已查看）为底稿复刻，新增元素仅两项：状态卡右上角迷你开关、关闭弹层。<br>
+    以真实货拉拉等待应答页截图（20:41 / 等待司机接单 / 人工帮我找车 126 位司机已查看）为底稿复刻，新增元素仅两项：状态卡右上角迷你开关、不接电话弹层。<br>
     页面中的司机数、出价、优惠券、倒计时为原页面示例值，仅用于还原布局。
   </footer>
 </div>
@@ -713,39 +713,40 @@
 
   var NOTES = {
     'on': {
-      title:'默认态：所有人可见，默认开启',
+      title:'默认态：所有人可见，默认接听',
       desc:'开关收进状态卡第一行右侧，与「人工帮我找车」同一水平线。整页卡片顺序、间距、首屏露出内容与原页面一致，没有新增卡片、没有新增高度。',
       kv:[['位置','找车状态卡第一行右侧，与人工找车标签同一行'],
+          ['文案','「接听 AI 电话」——主语是用户，不用「外呼」这类平台黑话'],
           ['尺寸','标签 10.5pt + 开关 33×19pt，整体热区 88×44pt'],
-          ['默认值','开启；仅命中禁呼 / 投诉规则的用户置灰'],
+          ['默认值','接听；仅命中禁呼 / 投诉规则的用户置灰'],
           ['不打扰','首次进入不弹窗、不做红点，也不加引导气泡']]
     },
     'sheet': {
-      title:'关闭弹窗：入口变小后更要确认',
+      title:'不接弹窗：入口变小后更要确认',
       desc:'小控件更容易误触，所以点击不直接生效，先让用户看清代价并选范围。默认选中"仅本单"，因为它是可逆项。',
-      kv:[['标题','问句「关闭 AI 外呼？」，与入口同名'],
-          ['第一句','关闭后不再打电话，但找车不会停止'],
+      kv:[['标题','问句「不再接听 AI 电话？」，主语是用户'],
+          ['第一句','不接之后不再打来，但找车不会停止'],
           ['权益区','三条电话服务，语气中性（"将暂停"）'],
           ['选项','仅本单（推荐）/ 今日，均写明恢复时间'],
-          ['主按钮','深灰「确认关闭」，不用品牌橙鼓励破坏性操作']]
+          ['主按钮','深灰「确认，不接电话」，不用品牌橙鼓励破坏性操作']]
     },
     'order-off': {
-      title:'本单关闭：只换标签，不换整张卡',
-      desc:'状态卡保持浅红底与「126 位司机已查看」，只把入口标签换成「本单不呼」并转橙红。用户既能看出电话已关，也不会以为找车停了。',
-      kv:[['标签','「本单不呼」，10.5pt 加粗橙红'],
-          ['开关','置灰关闭；再次点击即恢复，无需进设置'],
+      title:'本单不接：只换标签，不换整张卡',
+      desc:'状态卡保持浅红底与「126 位司机已查看」，只把入口标签换成「本单不接」并转橙红。用户既能看出电话已停，也不会以为找车停了。',
+      kv:[['标签','「本单不接」，10.5pt 加粗橙红'],
+          ['开关','置灰；再次点击即恢复接听，无需进设置'],
           ['状态卡','浅红底、司机查看数、深度诊断全部不变'],
-          ['恢复','下一笔新订单自动恢复开启'],
-          ['撤销','关闭后 toast 可撤销，覆盖误触']]
+          ['恢复','下一笔新订单自动恢复接听'],
+          ['撤销','不接之后 toast 可撤销，覆盖误触']]
     },
     'day-off': {
-      title:'今日关闭：写明恢复时间，允许反悔',
+      title:'今日不接：写明恢复时间，允许反悔',
       desc:'粘性最强的一档，入口处只能放 4 个字，所以恢复时间必须在弹窗和设置页都写死，避免用户以为永久关闭。',
-      kv:[['标签','「今日不呼」'],
-          ['弹窗','已写明「今天 24:00 前不再来电，明日 00:00 自动恢复」'],
-          ['新单','当日后续发单不再询问，标签直接显示「今日不呼」'],
+      kv:[['标签','「今日不接」'],
+          ['弹窗','已写明「今天 24:00 前不再打来，明日 00:00 自动恢复」'],
+          ['新单','当日后续发单不再询问，标签直接显示「今日不接」'],
           ['恢复','次日 00:00 自动恢复；当天可手动重开'],
-          ['同步','「我的 - 外呼设置」展示同一状态']]
+          ['同步','「我的 - AI 电话设置」展示同一状态']]
     }
   };
 
@@ -768,14 +769,14 @@
     sw.checked = !off;
 
     if(mode === 'on'){
-      miniLabel.textContent = 'AI 外呼';
-      cap.textContent = '默认开启';
+      miniLabel.textContent = '接听 AI 电话';
+      cap.textContent = '默认接听';
     } else if(mode === 'order-off'){
-      miniLabel.textContent = '本单不呼';
-      cap.textContent = '本单关闭';
+      miniLabel.textContent = '本单不接';
+      cap.textContent = '本单不接';
     } else {
-      miniLabel.textContent = '今日不呼';
-      cap.textContent = '今日关闭';
+      miniLabel.textContent = '今日不接';
+      cap.textContent = '今日不接';
     }
 
     mask.classList.toggle('show', state.sheetOpen);
@@ -810,7 +811,7 @@
       state.sheetOpen = false;
       render();
       setTab('on');
-      showToast('已开启 AI 外呼，AI 会尽快联系您', false);
+      showToast('已恢复接听，AI 会尽快联系您', false);
     } else {
       sw.checked = true;
       openSheet();
@@ -824,7 +825,7 @@
       state.mode = 'on';
       render();
       setTab('on');
-      showToast('已开启 AI 外呼', false);
+      showToast('已恢复接听', false);
     }
   });
 
@@ -850,7 +851,7 @@
     state.sheetOpen = false;
     render();
     setTab(state.mode);
-    showToast(isOrder ? '已关闭本单 AI 外呼' : '今日已关闭 AI 外呼，明日 00:00 恢复', true);
+    showToast(isOrder ? '本单已不接 AI 电话' : '今日已不接 AI 电话，明日 00:00 恢复', true);
   });
 
   function cancelSheet(){
@@ -867,7 +868,7 @@
     render();
     setTab('on');
     toast.classList.remove('show');
-    showToast('已恢复 AI 外呼', false);
+    showToast('已恢复接听', false);
   });
 
   document.querySelectorAll('.tab').forEach(function(b){
